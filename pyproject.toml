@@ -1,0 +1,56 @@
+[project]
+name = "ai-video-studio"
+version = "0.1.0"
+description = "Local-first, human-in-the-loop marketing video production pipeline."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+dependencies = [
+    "faster-whisper==1.1.1",   # CTranslate2 Whisper; CPU-friendly, word timestamps
+    "av==13.1.0",              # audio/video decoding used by faster-whisper
+    "ctranslate2==4.5.0",      # inference backend (pinned to match faster-whisper)
+    "requests==2.32.3",        # used by faster-whisper model download
+    "setuptools<81",           # ctranslate2 still imports pkg_resources (gone in 81)
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+produce = "videostudio.produce:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/videostudio"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+# ---------------------------------------------------------------------------
+# Studio configuration -- the single source of truth the pipeline reads.
+# Paths are relative to this file's directory (the project root). Any value
+# here is also overridable with a VIDEOSTUDIO_* environment variable.
+# ---------------------------------------------------------------------------
+[tool.videostudio]
+workspace = "workspace/projects"
+brands = "brands"
+subdirs = ["raw", "audio", "transcripts", "edits", "assets", "previews", "output"]
+video-exts = [".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm"]
+audio-exts = [".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg"]
+
+[tool.videostudio.defaults]
+brand = "topmap"
+format = "shorts"
+engine = "faster-whisper"
+model = "small"
+device = "cpu"
+language = ""        # "" => auto-detect; never auto-translate
+words-per = 2
+sample-rate = 16000
+silence-db = -30.0   # below this level counts as silence
+silence-min = 0.6    # only cut gaps longer than this (seconds)
+keep-pad = 0.08      # breathing room kept around speech (seconds)

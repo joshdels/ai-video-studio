@@ -1,0 +1,50 @@
+# --- Media & private content (NEVER commit raw recordings or outputs) ---
+workspace/projects/*/raw/
+workspace/projects/*/audio/
+workspace/projects/*/transcripts/
+workspace/projects/*/edits/
+workspace/projects/*/previews/
+workspace/projects/*/output/
+workspace/projects/*/assets/
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.flac
+
+# keep the empty folder skeleton
+!**/.gitkeep
+
+# --- Models / weights ---
+models/
+*.bin
+*.pt
+*.onnx
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# --- Node / Remotion ---
+node_modules/
+remotion/out/
+.remotion/
+
+# --- Secrets & env ---
+.env
+.env.local
+*.key
+
+# --- OS / editors ---
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,39 @@
+{
+  "id": "consulting",
+  "name": "International Geospatial Consulting",
+  "colors": {
+    "primary": "#1B3A5B",
+    "secondary": "#C8A24B",
+    "background": "#11161C",
+    "text": "#FFFFFF",
+    "highlight": "#C8A24B"
+  },
+  "typography": {
+    "heading": "Libre Franklin",
+    "body": "Inter",
+    "caption": "Libre Franklin"
+  },
+  "logo": {
+    "light": "brands/assets/consulting-logo-light.png",
+    "dark": "brands/assets/consulting-logo-dark.png"
+  },
+  "captions": {
+    "wordsPerCaption": 4,
+    "activeWordColor": "#C8A24B",
+    "outline": true,
+    "shadow": true,
+    "position": "bottom",
+    "fontSize": 60
+  },
+  "animations": {
+    "preset": "minimal",
+    "popIn": false
+  },
+  "intro": "assets/consulting-intro.mp4",
+  "outro": "assets/consulting-outro.mp4",
+  "social": {
+    "website": "https://example-consulting.com",
+    "handle": "@geoconsulting"
+  },
+  "cta": "Let's discuss your geospatial project."
+}

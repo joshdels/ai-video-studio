@@ -1,0 +1,14 @@
+{
+  "name": "parcel-manager",
+  "created": "2026-12-08",
+  "brand": "topmap",
+  "format": "landscape",
+  "language": null,
+  "stages": {
+    "audio_extracted": true,
+    "transcribed": true,
+    "reviewed": false,
+    "edited": true
+  },
+  "source": "parcel_manager.clip.mp4"
+}

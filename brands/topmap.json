@@ -1,0 +1,39 @@
+{
+  "id": "topmap",
+  "name": "TopMap Solutions",
+  "colors": {
+    "primary": "#0B6E4F",
+    "secondary": "#F4A300",
+    "background": "#0E1116",
+    "text": "#FFFFFF",
+    "highlight": "#F4A300"
+  },
+  "typography": {
+    "heading": "Montserrat",
+    "body": "Inter",
+    "caption": "Montserrat"
+  },
+  "logo": {
+    "light": "brands/assets/topmap-logo-light.png",
+    "dark": "brands/assets/topmap-logo-dark.png"
+  },
+  "captions": {
+    "wordsPerCaption": 4,
+    "activeWordColor": "#F4A300",
+    "outline": true,
+    "shadow": true,
+    "position": "bottom",
+    "fontSize": 64
+  },
+  "animations": {
+    "preset": "subtle",
+    "popIn": true
+  },
+  "intro": "assets/topmap-intro.mp4",
+  "outro": "assets/topmap-outro.mp4",
+  "social": {
+    "website": "https://topmapsolutions.example",
+    "handle": "@topmapsolutions"
+  },
+  "cta": "Map smarter with TopMap Solutions."
+}

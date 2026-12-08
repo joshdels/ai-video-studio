@@ -1,0 +1,39 @@
+{
+  "id": "personal",
+  "name": "Personal Professional Brand",
+  "colors": {
+    "primary": "#1E6FEB",
+    "secondary": "#10B981",
+    "background": "#0A0A0A",
+    "text": "#FFFFFF",
+    "highlight": "#10B981"
+  },
+  "typography": {
+    "heading": "Poppins",
+    "body": "Inter",
+    "caption": "Poppins"
+  },
+  "logo": {
+    "light": "brands/assets/personal-logo-light.png",
+    "dark": "brands/assets/personal-logo-dark.png"
+  },
+  "captions": {
+    "wordsPerCaption": 3,
+    "activeWordColor": "#10B981",
+    "outline": true,
+    "shadow": true,
+    "position": "center",
+    "fontSize": 68
+  },
+  "animations": {
+    "preset": "subtle",
+    "popIn": true
+  },
+  "intro": null,
+  "outro": "assets/personal-outro.mp4",
+  "social": {
+    "website": "https://example.com",
+    "handle": "@yourhandle"
+  },
+  "cta": "Follow for more geospatial insights."
+}
