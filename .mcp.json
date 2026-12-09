@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "videostudio-resolve": {
+      "command": "uv",
+      "args": ["run", "--extra", "resolve", "resolve-mcp"],
+      "env": {}
+    }
+  }
+}

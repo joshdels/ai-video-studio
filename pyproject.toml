@@ -15,9 +15,16 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# DaVinci Resolve integration: the conversational MCP server needs the MCP SDK.
+# The Resolve scripting API itself is provided by the DaVinci Resolve install,
+# not pip. Install with:  uv sync --extra resolve
+resolve = ["mcp>=1.2.0,<2"]  # FastMCP API; mcp 2.x renamed it to MCPServer
 
 [project.scripts]
 produce = "videostudio.produce:main"
+resolve-build = "videostudio.resolve:main"
+resolve-mcp = "videostudio.resolve_mcp:main"
+gen-sounds = "videostudio.soundgen:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -41,6 +48,13 @@ brands = "brands"
 subdirs = ["raw", "audio", "transcripts", "edits", "assets", "previews", "output"]
 video-exts = [".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm"]
 audio-exts = [".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg"]
+
+# DaVinci Resolve scripting. Left blank => auto-discover the standard install
+# paths per OS. Set these only if Resolve is installed somewhere non-standard.
+[tool.videostudio.resolve]
+script_api = ""   # e.g. %PROGRAMDATA%\Blackmagic Design\DaVinci Resolve\Support\Developer\Scripting
+script_lib = ""   # e.g. C:\Program Files\Blackmagic Design\DaVinci Resolve\fusionscript.dll
+render_preset = "H.264 Master"
 
 [tool.videostudio.defaults]
 brand = "topmap"

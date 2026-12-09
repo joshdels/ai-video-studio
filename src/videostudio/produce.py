@@ -5,8 +5,10 @@ Commands:
     add         copy an external recording into the project's raw/ folder
     transcribe  raw video -> audio -> multilingual transcript + SRT + captions
     edit        the full cut: trim dead silence -> transcribe -> animated
-                captions -> a ready-to-open Kdenlive project (open it, do the
-                last tweaks, export)
+                captions -> a ready-to-open DaVinci Resolve project (FCPXML;
+                open it, do the last tweaks, export)
+    resolve     hand the cut to DaVinci Resolve -- live via scripting, or
+                --file for an FCPXML you open manually
     demo        quick test on a short window (trim -> transcribe -> captions)
     info        inspect a project's media and transcript status
 
@@ -26,9 +28,9 @@ from .burn_captions import burn
 from .common import (fail, info, media_duration, project_dir, read_json,
                      require_project, step, warn, write_json)
 from .config import CONFIG
+from .davinci import build_from_project, export_fcpxml
 from .extract_audio import extract_audio
 from .generate_subtitles import generate
-from .kdenlive import export_kdenlive
 from .silence import trim_silence
 from .transcribe import transcribe_file
 from .trim_video import trim
@@ -136,7 +138,7 @@ def cmd_add(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
-# edit -- the full cut, ending in a Kdenlive-ready project
+# edit -- the full cut, ending in a DaVinci Resolve-ready project (FCPXML)
 # ---------------------------------------------------------------------------
 def cmd_edit(args: argparse.Namespace) -> None:
     pdir = require_project(args.name)
@@ -177,22 +179,62 @@ def cmd_edit(args: argparse.Namespace) -> None:
     preview = pdir / "previews" / f"{base}.captioned.mp4"
     burn(tight, caps, preview, words_per=args.words, brand_name=brand)
 
-    # 6. the deliverable: a Kdenlive project opened straight to the last edit
-    #    (clean master on V1 + editable SRT + beat markers + SFX track)
-    kden = pdir / "output" / f"{base}.kdenlive"
-    export_kdenlive(tight, kden, pdir, captions_json=caps, srt=srt,
-                    words_per=args.words)
+    # 6. the deliverable: a DaVinci Resolve-openable project (FCPXML) opened
+    #    straight to the last edit -- clean master on the spine + the captions
+    #    as an editable subtitle track + any assets/music|sfx on audio lanes.
+    fcpxml = pdir / "output" / f"{base}.fcpxml"
+    export_fcpxml(tight, fcpxml, pdir, srt=srt, project_name=args.name)
 
     project["stages"].update(audio_extracted=True, transcribed=True, edited=True)
     project["source"] = src.name
     write_json(pdir / "project.json", project)
 
     step("Edit ready")
-    info(f"Open in Kdenlive:  {kden}")
+    info(f"Open in DaVinci Resolve (File > Import > Timeline): {fcpxml}")
     info(f"Captioned preview: {preview}")
     info(f"Transcript to review (never auto-translate): {tjson}")
     info(f"Editable subtitles: {srt}")
+    info(f"For live, conversational edits instead: uv run produce resolve {args.name}")
     warn("Captions are auto-generated -- review the transcript before publishing.")
+
+
+# ---------------------------------------------------------------------------
+# resolve -- hand the cut to DaVinci Resolve as an openable, editable timeline
+# ---------------------------------------------------------------------------
+def cmd_resolve(args: argparse.Namespace) -> None:
+    pdir = require_project(args.name)
+    # imported lazily so the rest of the CLI works without the Resolve API.
+    from .resolve import ResolveError, build_timeline
+    if not args.file:
+        try:
+            summary = build_timeline(args.name, pdir, timeline_name=args.timeline)
+        except ResolveError as exc:
+            warn(f"Live Resolve unavailable: {exc}")
+            warn("Falling back to an FCPXML you can open directly.")
+        else:
+            step("DaVinci Resolve timeline built live")
+            for k, v in summary.items():
+                info(f"  {k}: {v}")
+            info("Switch to Resolve's Edit page -- captions are editable subtitles.")
+            info("For conversational edits: uv run resolve-mcp")
+            return
+    out = build_from_project(args.name, pdir)
+    step("DaVinci Resolve project ready (FCPXML)")
+    info(f"Open in Resolve:  File > Import > Timeline  ->  {out}")
+
+
+# ---------------------------------------------------------------------------
+# finalize -- one double-clickable final video (music + captions + overlays)
+# ---------------------------------------------------------------------------
+def cmd_finalize(args: argparse.Namespace) -> None:
+    pdir = require_project(args.name)
+    from .finalize import finalize
+    try:
+        out = finalize(args.name, pdir)
+    except FileNotFoundError as exc:
+        fail(str(exc))
+    step("Final video ready")
+    info(f"Double-click to watch:  {out}")
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +326,7 @@ def build_parser() -> argparse.ArgumentParser:
         parser.add_argument("--brand", default=None, help="caption style preset")
 
     p = sub.add_parser("edit",
-                       help="full cut -> Kdenlive-ready project (open for the last edit)")
+                       help="full cut -> DaVinci Resolve FCPXML (open for the last edit)")
     _edit_args(p)
     p.set_defaults(func=cmd_edit)
 
@@ -295,6 +337,21 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("info", help="show project status and media")
     p.add_argument("name")
     p.set_defaults(func=cmd_info)
+
+    p = sub.add_parser(
+        "resolve",
+        help="build a DaVinci Resolve timeline from the cut (Resolve must be running)")
+    p.add_argument("name")
+    p.add_argument("--timeline", default=None, help="timeline name override")
+    p.add_argument("--file", action="store_true",
+                   help="write an FCPXML to open manually (skip live scripting)")
+    p.set_defaults(func=cmd_resolve)
+
+    p = sub.add_parser(
+        "finalize",
+        help="composite music + captions + Remotion overlays -> one FINAL mp4 + launchers")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_finalize)
 
     for name, phase in (("prepare", "a later phase"), ("render", "a later phase")):
         p = sub.add_parser(name, help=f"(not implemented -- {phase})")

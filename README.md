@@ -7,8 +7,9 @@ TopMap Solutions and international geospatial consulting.
 Human stays in creative control. No SaaS, no database, no cloud uploads.
 
 > **Status:** Working end-to-end — the `edit` cut trims dead silence,
-> transcribes, burns animated captions, and hands you a **Kdenlive-ready
-> project** for the final pass. Motion graphics, AI editorial, and a one-shot
+> transcribes, burns animated captions, and hands you a **DaVinci Resolve
+> project** (`.fcpxml`) for the final pass, which you can also **talk to** for
+> edits via a local MCP server. Motion graphics, AI editorial, and a one-shot
 > renderer are planned — see [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What Phase 1 does
@@ -19,8 +20,9 @@ Remotion later. Source media is never modified.
 ## Quick start
 
 > Prerequisites and the **Python 3.12 note** are in [docs/SETUP.md](docs/SETUP.md).
-> You need [uv](https://docs.astral.sh/uv/), [FFmpeg](https://ffmpeg.org/), and
-> [Kdenlive](https://kdenlive.org/) on your `PATH`.
+> You need [uv](https://docs.astral.sh/uv/) and [FFmpeg](https://ffmpeg.org/) on
+> your `PATH`, plus [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve)
+> to open the final project (see [docs/DAVINCI.md](docs/DAVINCI.md)).
 
 ```bash
 cd ai-video-studio
@@ -34,15 +36,20 @@ uv run produce init my-video --brand topmap --format shorts
 # 3. drop your recording into:  workspace/projects/my-video/raw/
 
 # 4. the full cut: trim dead silence -> transcribe -> animated captions
-#    -> a ready-to-open Kdenlive project
+#    -> a ready-to-open DaVinci Resolve project (.fcpxml)
 uv run produce edit my-video
 
-# 5. review status / outputs
+# 5. (optional) synthesize royalty-free music + SFX into assets/
+uv run gen-sounds my-video
+
+# 6. review status / outputs
 uv run produce info my-video
 ```
 
-Open `workspace/projects/my-video/output/*.kdenlive` in Kdenlive for the final
-pass, then export. A shareable captioned preview also lands in `previews/`.
+Open `workspace/projects/my-video/output/*.fcpxml` in DaVinci Resolve
+(`File > Import > Timeline`) for the final pass, then export. A shareable
+captioned preview also lands in `previews/`. To edit Resolve conversationally,
+run the MCP server (`uv run resolve-mcp`) — see [docs/DAVINCI.md](docs/DAVINCI.md).
 
 ## Commands
 
@@ -53,27 +60,30 @@ All commands run as `uv run produce <command>`.
 | `init <name>` | create an isolated project workspace | 1 |
 | `add <name> <path>` | copy a recording into the project's `raw/` | 1 |
 | `transcribe <name>` | audio → transcript + SRT + captions | 1 |
-| `edit <name>` | **full cut:** trim dead silence → transcribe → animated captions → Kdenlive project | 1 |
+| `edit <name>` | **full cut:** trim dead silence → transcribe → animated captions → DaVinci `.fcpxml` | 1 |
 | `demo <name>` | `edit` on a quick 120s window | 1 |
 | `info <name>` | show project status and media | 1 |
+| `resolve <name>` | hand the cut to DaVinci (live scripting, or `--file` for FCPXML) | 1 |
+| `gen-sounds <name>` | synthesize royalty-free music + SFX into `assets/` | 1 |
 | `prepare <name>` | editing-plan driven prep | planned |
 | `render <name> --brand --format` | render final MP4 | planned |
 
 Common flags: `--language en|tl|ceb`, `--model tiny|base|small|medium|large-v3`,
 `--device cpu|cuda`, `--source <file>`.
 
-### The `edit` cut → Kdenlive
+### The `edit` cut → DaVinci Resolve
 `edit` is the main flow. It trims the **dead silence** out of the recording (so
 it holds attention from the first second), transcribes it in the spoken
 language, burns a **pop-in + fade animated caption** preview, and assembles a
-**ready-to-open Kdenlive project** — the clean master on V1, the editable `.srt`
-for captions, beat markers at every caption, and an optional SFX accent track
-seeded from any sounds in `assets/sfx/`:
+**ready-to-open DaVinci Resolve project** (`.fcpxml`) — the clean master on the
+spine, the captions as an **editable subtitle track**, and any `assets/music`
++ `assets/sfx` files on audio lanes:
 ```bash
 uv run produce add parcel-manager /path/to/parcel_manager.mp4
 uv run produce edit parcel-manager --words 2
-# open:   workspace/projects/parcel-manager/output/parcel_manager.tight.kdenlive
-# share:  workspace/projects/parcel-manager/previews/parcel_manager.tight.captioned.mp4
+uv run gen-sounds parcel-manager            # optional royalty-free audio
+# open:   workspace/projects/parcel-manager/output/parcel_manager.clip.tight.fcpxml
+# share:  workspace/projects/parcel-manager/previews/parcel_manager.clip.captioned.mp4
 ```
 Flags: `--seconds` (limit to a window), `--start` (offset), `--no-silence`
 (keep pauses), `--words` (per caption), `--brand`, `--model`, `--language`.

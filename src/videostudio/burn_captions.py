@@ -27,7 +27,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Pop,{font},{size},&H00FFFFFF,&H00000000,&H00000000,-1,0,1,{outline},{shadow},2,60,60,{marginv},1
+Style: Pop,{font},{size},&H00FFFFFF,&H00000000,{backcolour},-1,0,{borderstyle},{outline},{shadow},2,60,60,{marginv},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -72,23 +72,52 @@ def group_words(captions: list[dict], per: int) -> list[dict]:
     return groups
 
 
+# Brand terms we lift into the highlight colour, like the keyword-box look in
+# short-form captions. Longer phrases first so they win over their own words.
+import re as _re
+
+_KEYWORDS = [
+    "Parcel Manager", "Central Hub", "parcellary data", "CAD datas", "CAD",
+    "barangay", "Mankilam", "parcellary", "configure", "servers", "server",
+    "cloud", "deploy", "sync", "syncing", "admin", "datas", "data",
+]
+
+
+def _highlight_keywords(text: str, colour: str) -> str:
+    """Wrap brand keywords in the highlight colour (ASS inline override)."""
+    white = "&H00FFFFFF&"
+    for kw in _KEYWORDS:
+        pat = _re.compile(rf"(?<![\\\w]){_re.escape(kw)}(?!\w)", _re.IGNORECASE)
+        text = pat.sub(lambda m: f"{{\\1c{colour}&}}{m.group(0)}{{\\1c{white}}}",
+                       text, count=1)
+    return text
+
+
 def build_ass(groups: list[dict], w: int, h: int, brand: dict | None) -> str:
     caps = (brand or {}).get("captions", {})
     size = int(caps.get("fontSize") or max(28, int(h * 0.055)))
     font = (brand or {}).get("typography", {}).get("caption", "Arial")
     active = _hex_to_ass(caps.get("activeWordColor", "#FFD400"))
-    outline = 3 if caps.get("outline", True) else 0
-    shadow = 2 if caps.get("shadow", True) else 0
-    marginv = int(h * 0.12)
+    # Readability over ANY background (incl. white app UIs): draw a translucent
+    # rounded-ish box behind the text (BorderStyle 3 + semi-transparent back).
+    box = caps.get("box", True)
+    borderstyle = 3 if box else 1
+    # ASS colour is &HAABBGGRR; AA is TRANSPARENCY (00=opaque, FF=clear).
+    backcolour = caps.get("boxColour", "&H66000000") if box else "&H00000000"
+    outline = int(caps.get("outline", 6 if box else 3))   # box padding when box=on
+    shadow = 0 if box else (2 if caps.get("shadow", True) else 0)
+    marginv = int(h * float(caps.get("marginBottom", 0.06)))  # lower on screen
 
     lines = [ASS_HEADER.format(w=w, h=h, font=font, size=size,
+                               borderstyle=borderstyle, backcolour=backcolour,
                                outline=outline, shadow=shadow, marginv=marginv)]
-    anim = (r"{\fad(120,100)\fscx72\fscy72"
+    # pop-in + fade (base colour white; brand keywords get the highlight colour)
+    anim = (r"{\fad(120,100)\fscx74\fscy74"
             r"\t(0,140,\fscx106\fscy106)"
-            r"\t(140,210,\fscx100\fscy100)"
-            r"\1c" + active + r"\t(0,180,\1c&H00FFFFFF&)}")
+            r"\t(140,210,\fscx100\fscy100)\1c&H00FFFFFF&}")
     for g in groups:
         text = g["text"].replace("\n", " ").strip()
+        text = _highlight_keywords(text, active)
         lines.append(
             f"Dialogue: 0,{_ts(g['start'])},{_ts(g['end'])},Pop,,0,0,0,,{anim}{text}"
         )

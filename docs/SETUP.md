@@ -10,7 +10,7 @@ Windows use any terminal (PowerShell, Git Bash, or cmd).
 | [uv](https://docs.astral.sh/uv/) | **yes** | manages Python, the venv, and deps |
 | Python | 3.12 recommended | uv can install it for you (see note) |
 | [FFmpeg](https://ffmpeg.org/) | **yes** | `ffmpeg` + `ffprobe` on your PATH |
-| [Kdenlive](https://kdenlive.org/) | for the final edit | opens the exported project |
+| [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) | for the final edit | opens the exported `.fcpxml` (see docs/DAVINCI.md) |
 | Node.js + npm | for Remotion (Phase 2) | optional for now |
 | Git | yes | |
 

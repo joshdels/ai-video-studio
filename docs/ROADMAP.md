@@ -2,6 +2,11 @@
 
 Build incrementally. One phase at a time; test and document each before moving on.
 
+> **The finishing recipe** (captions + fitted/ducked music + SFX + animated
+> Remotion overlays → one double-clickable `FINAL.mp4`) is documented in
+> **[docs/FINISHING-PATTERN.md](FINISHING-PATTERN.md)** — follow it for every
+> new walkthrough video.
+
 ## ✅ Phase 1 — Foundation, transcription & edit cut (done)
 - [x] Inspect environment & dependencies
 - [x] Repository structure + isolated project workspaces
@@ -11,11 +16,16 @@ Build incrementally. One phase at a time; test and document each before moving o
 - [x] Pluggable multilingual transcription (`transcribe.py`, faster-whisper)
 - [x] JSON / TXT / SRT / word-caption outputs (`generate_subtitles.py`)
 - [x] Animated ASS caption preview (`burn_captions.py`)
-- [x] Kdenlive project export (`kdenlive.py`, generated via `melt` = valid MLT)
-- [x] CLI: `init`, `add`, `transcribe`, `edit`, `demo`, `info`
+- [x] DaVinci Resolve project export (`davinci.py`, FCPXML — opens directly,
+      captions as an editable subtitle track, music/SFX on audio lanes)
+- [x] Live DaVinci control + conversational MCP server (`resolve.py`,
+      `resolve_mcp.py`, `.mcp.json`) — see docs/DAVINCI.md
+- [x] Royalty-free music/SFX synthesis (`soundgen.py`, `gen-sounds`)
+- [x] CLI: `init`, `add`, `transcribe`, `edit`, `demo`, `info`, `resolve`
 - [x] Brand presets, AI prompts, Claude skills, docs, tests
 - [ ] Test on real English/Tagalog/Bisaya recordings & record accuracy
-- [x] Generate `.kdenlive` via `melt` so it opens cleanly (validated by re-parse)
+- [x] FCPXML validated by re-parse; opens in Resolve via Import > Timeline
+- [~] Kdenlive export **removed** — DaVinci Resolve is the single edit surface
 
 ## ⬜ Phase 2 — Animated captions (Remotion)
 - [ ] Initialize Remotion, basic composition
@@ -38,5 +48,8 @@ Build incrementally. One phase at a time; test and document each before moving o
 - Python 3.12 is recommended for faster-whisper; newer versions may lack
   prebuilt ctranslate2 wheels (see SETUP).
 - Cebuano/Bisaya recognition is best-effort and needs human review.
-- The `.kdenlive` export needs `melt` (ships with Kdenlive) for music tracks;
-  without it, only a basic video-only project is written.
+- Live DaVinci scripting needs Resolve running with "External scripting using =
+  Local"; otherwise use the `.fcpxml` (`produce resolve <p> --file`), which
+  needs no scripting.
+- Resolve's API can't reliably script Text+ titles or ripple trims, so those
+  stay manual; on-screen text ships as an editable subtitle track.

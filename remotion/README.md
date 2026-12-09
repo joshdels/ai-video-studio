@@ -1,16 +1,26 @@
-# Remotion (Phase 2 — not initialized yet)
+# Remotion — animated informational text overlays
 
-This folder is a placeholder. Phase 1 ships the transcription pipeline only.
+Branded lower-thirds for the walkthroughs (Parcel Manager tone: calm, informational,
+deep-green + cream). Rendered as **transparent** `.webm` clips and composited onto
+the cut by the Python side (`uv run produce finalize <project>`).
 
-When you start Phase 2:
+## Use
 ```
 cd remotion
-npm create video@latest .      # choose a blank template
-npm i @remotion/captions
+npm install              # one-time
+npm run build            # renders overlays -> out/*.webm + out/manifest.json
 ```
-Then load `../workspace/projects/<name>/transcripts/<name>.captions.json`
-(word-level captions already produced by the Python pipeline) into an
-`AnimatedCaptions` composition.
+Then from the repo root:
+```
+uv run produce finalize <project>   # lays the overlays onto music+captions -> FINAL.mp4
+```
 
-Planned components (section 4 of the spec): AnimatedCaptions, HookText,
-KeywordHighlight, LowerThird, AnimatedNumber, Transition, Outro.
+## Edit the text / timing
+`render-overlays.mjs` holds the list of overlays (label, sub, start time in
+seconds, mapped to the spoken sections). Change the copy or timings there and
+re-run `npm run build`. Component + style live in `src/Overlay.tsx`; register new
+compositions in `src/Root.tsx`.
+
+Preview interactively with `npm start` (Remotion Studio).
+
+Planned additions: HookText, KeywordHighlight, AnimatedNumber, Transition, Outro.

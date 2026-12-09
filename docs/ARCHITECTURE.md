@@ -15,8 +15,9 @@ transcripts/<name>.json  normalized segments + word timestamps
 transcripts/<name>.srt / .captions.json   subtitles + word-level captions
    | burn_captions.py    (FFmpeg + ASS, pop-in/fade preview)
 previews/<name>.captioned.mp4
-   | kdenlive.py         (MLT XML: clean master + SRT + markers + SFX track)
-output/<name>.kdenlive   open for the last edit, then export
+   | davinci.py          (FCPXML: clean master + editable captions + music/SFX)
+output/<name>.fcpxml     open in DaVinci Resolve for the last edit, then export
+   |                     (or drive Resolve live: resolve.py + resolve_mcp.py)
 ```
 `transcribe` runs just the raw→audio→transcript middle stretch. All paths,
 extensions and defaults come from `videostudio/config.py` (`[tool.videostudio]`
@@ -34,13 +35,16 @@ discovered dynamically so nothing bakes in an absolute path.
 - **Config-driven, relative paths.** `videostudio/config.py` resolves one
   `CONFIG` from built-in defaults → `[tool.videostudio]` → `VIDEOSTUDIO_*` env.
   No module hard-codes a path, extension or default.
-- **Kdenlive is the edit surface** (no custom editor, per AGENTS.md). The
-  pipeline seeds a project; the human does the final cut and export.
+- **DaVinci Resolve is the edit surface** (no custom editor, per AGENTS.md). The
+  pipeline seeds a project — as an FCPXML you open, or live via Resolve's
+  scripting API + an MCP server you can talk to — and the human does the final
+  cut and export.
 - `videostudio/common.py` holds shared path/FFmpeg/JSON helpers (DRY).
 
 ## Phase map
 - Phase 1 (done): foundation + transcription + silence-trim + ASS captions +
-  Kdenlive export; CLI init/add/transcribe/edit/demo/info
+  DaVinci Resolve export (FCPXML + live MCP); CLI init/add/transcribe/edit/
+  demo/info/resolve/gen-sounds
 - Phase 2: Remotion animated captions
 - Phase 3: motion graphics components
 - Phase 4: AI editorial assistant -> `edits/editing-plan.json`
