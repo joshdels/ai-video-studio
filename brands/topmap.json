@@ -22,7 +22,7 @@
     "activeWordColor": "#F4A300",
     "outline": true,
     "shadow": true,
-    "position": "bottom",
+    "position": "top",
     "fontSize": 64
   },
   "animations": {

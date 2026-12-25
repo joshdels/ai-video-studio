@@ -18,27 +18,43 @@ Prioritize a working video over sophisticated architecture.
 
 ## Don't build
 A SaaS platform, database, auth, FastAPI backend, custom web dashboard, or a
-complex visual editor. Remotion Studio + Kdenlive are enough for preview/edit.
+complex visual editor. Remotion Studio is the preview/edit surface — don't add
+another editor or re-introduce DaVinci Resolve / Kdenlive.
 
 ## Privacy
 Never upload private recordings or transcripts to external services without the
 user's explicit permission. Never commit raw media, outputs, models, or secrets.
 
 ## Current status
-Working: `init`, `add`, `transcribe`, `edit`, `demo`, `info`, `resolve`,
-`gen-sounds`. **DaVinci Resolve is the edit surface** (Kdenlive support was
-removed). The `edit` cut trims dead silence → transcribes → burns an animated-
-caption preview → emits a **DaVinci Resolve-openable `.fcpxml`** (tight master on
-the spine, the `.srt` as an editable caption/subtitle track, `assets/music|sfx`
-on audio lanes). Two ways to reach Resolve: the `.fcpxml` opens directly with no
-scripting (`produce resolve <p> --file`), or `produce resolve <p>` + the
-conversational MCP server (`uv run resolve-mcp`, registered in `.mcp.json`)
-drive a running Resolve live. `gen-sounds <p>` synthesizes royalty-free music +
-SFX into `assets/` (we never ship licensed audio). `finalize <p>` composites
-captions + fitted/ducked music + SFX + Remotion animated overlays into one
-double-clickable `output/*.FINAL.mp4` (+ `.cmd` launchers). **The finishing
-recipe every new walkthrough follows is `docs/FINISHING-PATTERN.md`** (brand tone:
-deep green `#0B6E4F` + amber `#F4A300`; captions, music, SFX, Remotion overlays —
-note the alpha gotcha documented there). See also `docs/DAVINCI.md`. Motion
-graphics depth, AI editorial, and a one-shot renderer are planned (docs/ARCHITECTURE.md). The project-operator workflow lives in Claude skills
+Working: `init`, `add`, `transcribe`, `edit`, `finalize`, `demo`, `info`,
+`gen-sounds`. **Remotion is the single edit/render surface** (DaVinci Resolve and
+Kdenlive support were removed). The pipeline keeps the local tool stack —
+**faster-whisper** (transcription, auto-detects language, never translates) and
+**FFmpeg** (audio extract, trim, silence cut) — and ends in Remotion:
+
+- `edit <p>` trims dead silence → transcribes → generates `.srt` + word-level
+  `.captions.json` → **stages the cut, captions, brand preset and any overlays
+  into the Remotion project** (`src/videostudio/studio.py`): media is copied
+  into `remotion/public/<p>/`, everything else into `remotion/props/<p>.json`.
+- Preview live in **Remotion Studio** (`cd remotion && npx remotion studio
+  src/index.ts --props=props/<p>.json`, composition `StudioVideo`). The
+  composition has a Zod **schema** (`remotion/src/types.ts`), so Studio's props
+  panel (Ctrl/Cmd+J) gives sliders/dropdowns for caption position/size/color,
+  overlay placement, music volume and brand cards — see `docs/REMOTION.md`.
+- `finalize <p>` drives `npx remotion render` on `StudioVideo` → one
+  double-clickable `output/<base>.FINAL.mp4` (+ a `.cmd` launcher).
+
+`StudioVideo` (`remotion/src/StudioVideo.tsx`) composites, in order: the cut
+recording, optional low background music, brand-styled word captions
+(`Captions.tsx`), timed lower-thirds (`Overlay.tsx`, fed by an optional
+`edits/overlays.json`), and optional brand title/CTA cards. Props shapes are in
+`remotion/src/types.ts`. `gen-sounds <p>` synthesizes royalty-free music + SFX
+into `assets/` (we never ship licensed audio). Brand tone: deep green `#0B6E4F`
++ amber `#F4A300`, driven by `brands/<brand>.json`. **Many videos share ONE
+Remotion project** — one `StudioVideo` composition, a props file per video; never
+duplicate the `remotion/` folder. **The finishing recipe is
+`docs/FINISHING-PATTERN.md`** and the how-to is **`docs/REMOTION.md`**; see also
+`remotion/README.md`. AI-generated
+overlays/icons and a one-shot renderer are planned (`docs/ROADMAP.md`,
+`docs/ARCHITECTURE.md`). The project-operator workflow lives in Claude skills
 under `.claude/skills/` — see `.claude/skills/README.md`.

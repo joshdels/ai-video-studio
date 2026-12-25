@@ -6,9 +6,10 @@ scratch with the standard library only (``wave`` + ``math`` + ``random``): a
 calm corporate music bed and the handful of SFX a product walkthrough actually
 uses (whoosh, click, pop, swoosh, ding, transition hit).
 
-They land in a project's ``assets/music`` and ``assets/sfx`` folders, so
-``produce resolve`` / the Resolve MCP pick them up onto audio tracks
-automatically. Levels are kept low so a bed ducks naturally under a voiceover.
+They land in a project's ``assets/music`` and ``assets/sfx`` folders; Remotion
+picks up the music bed as a low background track at render time (see
+``studio.py`` / ``produce finalize``). Levels are kept low so a bed sits under a
+voiceover.
 
 Run:  uv run gen-sounds <project>            # into that project's assets/
       uv run gen-sounds <project> --force    # overwrite existing
@@ -22,6 +23,7 @@ import wave
 from pathlib import Path
 
 from .common import fail, info, require_project, step
+from .config import CONFIG
 
 SR = 44100            # sample rate
 AMP = 32767           # 16-bit full scale
@@ -222,11 +224,10 @@ def main(argv: list[str] | None = None) -> None:
 
     pdir = require_project(args.name)
     secs = args.music_seconds
-    if secs is None and (args.fit or True):
+    if secs is None:
         # default: fit the bed to the cut when we can find one
-        from .davinci import _pick_master
         from .common import media_duration
-        m = _pick_master(pdir)
+        m = _pick_cut(pdir)
         secs = (media_duration(m) + 1.0) if m else 32.0
     step(f"Generating royalty-free audio for '{args.name}' (music ~{secs:.0f}s)")
     written = generate(pdir, force=args.force, music_seconds=secs)
@@ -237,7 +238,23 @@ def main(argv: list[str] | None = None) -> None:
     for kind in ("music", "sfx"):
         for f in written[kind]:
             info(f"  assets/{kind}/{f}")
-    info("These land on Resolve audio tracks via `produce resolve` / add_audio.")
+    info("Remotion plays the first audio file in assets/ as a low background "
+         "track (see `produce finalize`).")
+
+
+def _pick_cut(pdir: Path) -> Path | None:
+    """The most recent tight cut (or any raw video) to fit the bed to."""
+    edits = pdir / "edits"
+    tights = sorted(edits.glob("*.tight.mp4"),
+                    key=lambda p: p.stat().st_mtime, reverse=True) \
+        if edits.is_dir() else []
+    if tights:
+        return tights[0]
+    raw = pdir / "raw"
+    vids = [p for p in sorted(raw.iterdir())
+            if p.is_file() and p.suffix.lower() in CONFIG.video_exts] \
+        if raw.is_dir() else []
+    return vids[0] if vids else None
 
 
 if __name__ == "__main__":

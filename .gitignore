@@ -36,6 +36,9 @@ __pycache__/
 node_modules/
 remotion/out/
 .remotion/
+# per-project staging written by `produce edit` (media + generated props)
+remotion/public/
+remotion/props/
 
 # --- Secrets & env ---
 .env

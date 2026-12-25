@@ -13,11 +13,11 @@ audio/<name>.wav         16 kHz mono PCM
 transcripts/<name>.json  normalized segments + word timestamps
    | generate_subtitles.py
 transcripts/<name>.srt / .captions.json   subtitles + word-level captions
-   | burn_captions.py    (FFmpeg + ASS, pop-in/fade preview)
-previews/<name>.captioned.mp4
-   | davinci.py          (FCPXML: clean master + editable captions + music/SFX)
-output/<name>.fcpxml     open in DaVinci Resolve for the last edit, then export
-   |                     (or drive Resolve live: resolve.py + resolve_mcp.py)
+   | studio.py           (stage cut + captions + brand + overlays into Remotion)
+remotion/public/<name>/  the cut, copied for Remotion to load
+remotion/props/<name>.json   captions, brand, overlays, geometry (props)
+   | npx remotion render StudioVideo   (produce finalize <name>)
+output/<name>.FINAL.mp4   the finished, double-clickable video
 ```
 `transcribe` runs just the raw→audio→transcript middle stretch. All paths,
 extensions and defaults come from `videostudio/config.py` (`[tool.videostudio]`
@@ -35,20 +35,21 @@ discovered dynamically so nothing bakes in an absolute path.
 - **Config-driven, relative paths.** `videostudio/config.py` resolves one
   `CONFIG` from built-in defaults → `[tool.videostudio]` → `VIDEOSTUDIO_*` env.
   No module hard-codes a path, extension or default.
-- **DaVinci Resolve is the edit surface** (no custom editor, per AGENTS.md). The
-  pipeline seeds a project — as an FCPXML you open, or live via Resolve's
-  scripting API + an MCP server you can talk to — and the human does the final
-  cut and export.
+- **Remotion is the edit/render surface** (no custom editor, per AGENTS.md). The
+  pipeline stages the cut, captions, brand and overlays as props for one
+  `StudioVideo` composition; the human previews live in Remotion Studio and
+  `finalize` renders the final MP4. `studio.py` only prepares inputs and drives
+  the render — all compositing lives in `remotion/src/`.
 - `videostudio/common.py` holds shared path/FFmpeg/JSON helpers (DRY).
 
 ## Phase map
-- Phase 1 (done): foundation + transcription + silence-trim + ASS captions +
-  DaVinci Resolve export (FCPXML + live MCP); CLI init/add/transcribe/edit/
-  demo/info/resolve/gen-sounds
-- Phase 2: Remotion animated captions
-- Phase 3: motion graphics components
-- Phase 4: AI editorial assistant -> `edits/editing-plan.json`
-- Phase 5: unified render CLI + branding application
+- Phase 1 (done): foundation + transcription (faster-whisper) + silence-trim +
+  word captions; CLI init/add/transcribe/edit/finalize/demo/info/gen-sounds
+- Phase 2 (done): Remotion as the edit/render surface — `StudioVideo` composites
+  the cut, word captions, brand cards and overlays; `finalize` renders it
+- Phase 3: richer motion-graphics components (icons, transitions, animated nums)
+- Phase 4: AI editorial assistant -> `edits/editing-plan.json` + `overlays.json`
+- Phase 5: one-shot render CLI across brands/formats
 
 ## Languages
 English and Tagalog: well supported by Whisper. Cebuano/Bisaya: best-effort,

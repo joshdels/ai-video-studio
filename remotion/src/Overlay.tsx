@@ -12,13 +12,22 @@ import {
  * Transparent background so it composites over the screen recording. Slides in
  * from the left, holds, then fades. Brand = Tagum / TopMap deep green + cream.
  */
+export type OverlayPlace =
+  | "bottom-left"
+  | "bottom-center"
+  | "top-left"
+  | "top-center";
+
 export type OverlayProps = {
   label: string;
   sub: string;
   accent: string;
+  place?: OverlayPlace;
 };
 
-export const Overlay: React.FC<OverlayProps> = ({ label, sub, accent }) => {
+export const Overlay: React.FC<OverlayProps> = ({ label, sub, accent, place = "bottom-left" }) => {
+  const isTop = place.startsWith("top");
+  const isCenter = place.endsWith("center");
   const frame = useCurrentFrame();
   const { fps, durationInFrames, height } = useVideoConfig();
 
@@ -48,9 +57,12 @@ export const Overlay: React.FC<OverlayProps> = ({ label, sub, accent }) => {
       <div
         style={{
           position: "absolute",
-          left: Math.round(height * 0.055),
-          bottom: Math.round(height * 0.16),
-          transform: `translateX(${x}px)`,
+          ...(isCenter
+            ? { left: "50%", transform: `translateX(calc(-50% + ${x}px))` }
+            : { left: Math.round(height * 0.055), transform: `translateX(${x}px)` }),
+          ...(isTop
+            ? { top: Math.round(height * 0.1) }
+            : { bottom: Math.round(height * 0.16) }),
           opacity,
           display: "flex",
           alignItems: "stretch",

@@ -10,8 +10,7 @@ Windows use any terminal (PowerShell, Git Bash, or cmd).
 | [uv](https://docs.astral.sh/uv/) | **yes** | manages Python, the venv, and deps |
 | Python | 3.12 recommended | uv can install it for you (see note) |
 | [FFmpeg](https://ffmpeg.org/) | **yes** | `ffmpeg` + `ffprobe` on your PATH |
-| [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) | for the final edit | opens the exported `.fcpxml` (see docs/DAVINCI.md) |
-| Node.js + npm | for Remotion (Phase 2) | optional for now |
+| [Node.js](https://nodejs.org/) + npm | **yes** | Remotion is the edit/render surface (`npm install` in `remotion/`) |
 | Git | yes | |
 
 **Install uv:** see the [install guide](https://docs.astral.sh/uv/getting-started/installation/)
@@ -39,6 +38,7 @@ The project is a uv package — deps and settings live in `pyproject.toml`.
 ```
 cd ai-video-studio
 uv sync --python 3.12      # builds the venv from pinned deps
+(cd remotion && npm install)   # the Remotion render surface (one-time)
 ```
 `uv sync` creates the virtual environment for you — no manual
 `venv`/`activate`/`pip` needed. If install fails, see docs/TROUBLESHOOTING.md.
@@ -49,6 +49,9 @@ uv run produce --help
 uv run produce init test-clip
 # drop a short video into workspace/projects/test-clip/raw/
 uv run produce edit test-clip
+cd remotion && npm start       # preview the "StudioVideo" composition
+uv run produce finalize test-clip
 ```
 
-The first transcribe run downloads the Whisper model (cached afterwards).
+The first transcribe run downloads the Whisper model (cached afterwards). The
+first Remotion render downloads a headless Chromium (cached afterwards).

@@ -38,14 +38,21 @@ _DEFAULTS: dict = {
                 "assets", "previews", "output"],
     "video_exts": [".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm"],
     "audio_exts": [".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg"],
+    "remotion": {
+        "dir": "remotion",
+        "composition": "StudioVideo",
+        "codec": "h264",
+        "crf": 18,
+    },
     "defaults": {
         "brand": "topmap",
         "format": "shorts",
         "engine": "faster-whisper",
         "model": "small",
         "device": "cpu",
-        "language": "",          # "" => auto-detect
+        "language": "",          # "" => auto-detect (never auto-translate)
         "words_per": 2,
+        "demo_seconds": 120.0,   # default window for the `demo` quick cut
         "sample_rate": 16000,
         # dead-silence trimming (a tight, attention-holding cut)
         "silence_db": -30.0,     # below this level counts as silence
@@ -65,6 +72,7 @@ _ENV_MAP: dict[str, tuple[str, type]] = {
     "VIDEOSTUDIO_DEVICE": ("defaults.device", str),
     "VIDEOSTUDIO_LANGUAGE": ("defaults.language", str),
     "VIDEOSTUDIO_WORDS_PER": ("defaults.words_per", int),
+    "VIDEOSTUDIO_DEMO_SECONDS": ("defaults.demo_seconds", float),
     "VIDEOSTUDIO_SAMPLE_RATE": ("defaults.sample_rate", int),
     "VIDEOSTUDIO_SILENCE_DB": ("defaults.silence_db", float),
     "VIDEOSTUDIO_SILENCE_MIN": ("defaults.silence_min", float),
@@ -129,10 +137,19 @@ class Defaults:
     device: str = "cpu"
     language: str = ""           # "" => auto-detect
     words_per: int = 2
+    demo_seconds: float = 120.0
     sample_rate: int = 16000
     silence_db: float = -30.0
     silence_min: float = 0.6
     keep_pad: float = 0.08
+
+
+@dataclass(frozen=True)
+class Remotion:
+    dir: str = "remotion"
+    composition: str = "StudioVideo"
+    codec: str = "h264"
+    crf: int = 18
 
 
 @dataclass(frozen=True)
@@ -143,7 +160,12 @@ class StudioConfig:
     subdirs: tuple[str, ...]
     video_exts: frozenset[str]
     audio_exts: frozenset[str]
+    remotion: Remotion = field(default_factory=Remotion)
     defaults: Defaults = field(default_factory=Defaults)
+
+    @property
+    def remotion_dir(self) -> Path:
+        return _as_path(self.root, self.remotion.dir)
 
     @property
     def media_exts(self) -> frozenset[str]:
@@ -222,6 +244,10 @@ def load_config() -> StudioConfig:
     known = Defaults().__dict__
     defaults = Defaults(**{k: d[k] for k in known if k in d})
 
+    r = merged.get("remotion", {})
+    known_r = Remotion().__dict__
+    remotion = Remotion(**{k: r[k] for k in known_r if k in r})
+
     return StudioConfig(
         root=root,
         workspace=_as_path(root, merged["workspace"]),
@@ -229,6 +255,7 @@ def load_config() -> StudioConfig:
         subdirs=tuple(merged["subdirs"]),
         video_exts=frozenset(e.lower() for e in merged["video_exts"]),
         audio_exts=frozenset(e.lower() for e in merged["audio_exts"]),
+        remotion=remotion,
         defaults=defaults,
     )
 
@@ -244,5 +271,5 @@ def reload() -> StudioConfig:
     return CONFIG
 
 
-__all__ = ["CONFIG", "StudioConfig", "Defaults", "load_config", "reload",
-           "find_project_root", "replace"]
+__all__ = ["CONFIG", "StudioConfig", "Defaults", "Remotion", "load_config",
+           "reload", "find_project_root", "replace"]

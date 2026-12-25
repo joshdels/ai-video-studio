@@ -1,18 +1,19 @@
 {
   "name": "videostudio-remotion",
-  "version": "1.0.0",
-  "description": "Animated informational text overlays for AI Video Studio (Parcel Manager tone).",
+  "version": "2.0.0",
+  "description": "Remotion is the edit/render surface for AI Video Studio: the cut, captions, brand and overlays composited into one StudioVideo composition.",
   "private": true,
   "scripts": {
     "start": "remotion studio",
-    "render": "remotion render",
-    "build": "node render-overlays.mjs"
+    "render": "remotion render src/index.ts StudioVideo"
   },
   "dependencies": {
     "@remotion/cli": "4.0.290",
-    "remotion": "4.0.290",
+    "@remotion/zod-types": "4.0.290",
     "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "react-dom": "19.0.0",
+    "remotion": "4.0.290",
+    "zod": "3.22.3"
   },
   "devDependencies": {
     "@types/react": "19.0.0",

@@ -4,13 +4,16 @@ Commands:
     init        create an isolated project workspace
     add         copy an external recording into the project's raw/ folder
     transcribe  raw video -> audio -> multilingual transcript + SRT + captions
-    edit        the full cut: trim dead silence -> transcribe -> animated
-                captions -> a ready-to-open DaVinci Resolve project (FCPXML;
-                open it, do the last tweaks, export)
-    resolve     hand the cut to DaVinci Resolve -- live via scripting, or
-                --file for an FCPXML you open manually
-    demo        quick test on a short window (trim -> transcribe -> captions)
+    edit        the full cut: trim dead silence -> transcribe -> stage the cut,
+                captions, brand and overlays into the Remotion studio (preview
+                it live with `npm start`)
+    finalize    render the staged studio with Remotion -> output/*.FINAL.mp4
+    demo        quick test on a short window (trim -> transcribe -> stage)
     info        inspect a project's media and transcript status
+
+Remotion is the single edit/render surface: the cut, word-level captions, the
+brand preset and any overlays become props for one composition you preview and
+render. See docs/REMOTION.md.
 
 Defaults and paths are config-driven (see videostudio/config.py and
 [tool.videostudio] in pyproject.toml); nothing here is hard-coded.
@@ -24,14 +27,13 @@ import datetime as _dt
 import shutil
 from pathlib import Path
 
-from .burn_captions import burn
-from .common import (fail, info, media_duration, project_dir, read_json,
-                     require_project, step, warn, write_json)
+from .common import (fail, info, load_brand, media_duration, project_dir,
+                     read_json, require_project, step, warn, write_json)
 from .config import CONFIG
-from .davinci import build_from_project, export_fcpxml
 from .extract_audio import extract_audio
 from .generate_subtitles import generate
 from .silence import trim_silence
+from .studio import build_studio, render_studio
 from .transcribe import transcribe_file
 from .trim_video import trim
 
@@ -138,13 +140,13 @@ def cmd_add(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
-# edit -- the full cut, ending in a DaVinci Resolve-ready project (FCPXML)
+# edit -- the full cut, staged into the Remotion studio (preview + render)
 # ---------------------------------------------------------------------------
 def cmd_edit(args: argparse.Namespace) -> None:
     pdir = require_project(args.name)
     project = read_json(pdir / "project.json")
     language = args.language or project.get("language") or None
-    brand = args.brand or project.get("brand")
+    brand_name = args.brand or project.get("brand")
 
     src = _find_source(pdir, args.source)
     info(f"source recording: {src}")
@@ -175,62 +177,30 @@ def cmd_edit(args: argparse.Namespace) -> None:
                     device=args.device, language=language)
     srt, caps = generate(tjson)
 
-    # 5. quick animated-caption preview (instant share / review)
-    preview = pdir / "previews" / f"{base}.captioned.mp4"
-    burn(tight, caps, preview, words_per=args.words, brand_name=brand)
-
-    # 6. the deliverable: a DaVinci Resolve-openable project (FCPXML) opened
-    #    straight to the last edit -- clean master on the spine + the captions
-    #    as an editable subtitle track + any assets/music|sfx on audio lanes.
-    fcpxml = pdir / "output" / f"{base}.fcpxml"
-    export_fcpxml(tight, fcpxml, pdir, srt=srt, project_name=args.name)
+    # 5. stage the cut + captions + brand + overlays into the Remotion studio.
+    #    Remotion is the edit surface: preview live, then `finalize` renders it.
+    brand = load_brand(brand_name)
+    build_studio(args.name, pdir, tight, caps, brand)
 
     project["stages"].update(audio_extracted=True, transcribed=True, edited=True)
     project["source"] = src.name
     write_json(pdir / "project.json", project)
 
-    step("Edit ready")
-    info(f"Open in DaVinci Resolve (File > Import > Timeline): {fcpxml}")
-    info(f"Captioned preview: {preview}")
+    step("Studio staged")
     info(f"Transcript to review (never auto-translate): {tjson}")
     info(f"Editable subtitles: {srt}")
-    info(f"For live, conversational edits instead: uv run produce resolve {args.name}")
-    warn("Captions are auto-generated -- review the transcript before publishing.")
+    info(f"Preview live:  cd {CONFIG.rel(CONFIG.remotion_dir)} && npm start")
+    info(f"Render final:  uv run produce finalize {args.name}")
+    warn("Captions are auto-generated -- review the transcript before rendering.")
 
 
 # ---------------------------------------------------------------------------
-# resolve -- hand the cut to DaVinci Resolve as an openable, editable timeline
-# ---------------------------------------------------------------------------
-def cmd_resolve(args: argparse.Namespace) -> None:
-    pdir = require_project(args.name)
-    # imported lazily so the rest of the CLI works without the Resolve API.
-    from .resolve import ResolveError, build_timeline
-    if not args.file:
-        try:
-            summary = build_timeline(args.name, pdir, timeline_name=args.timeline)
-        except ResolveError as exc:
-            warn(f"Live Resolve unavailable: {exc}")
-            warn("Falling back to an FCPXML you can open directly.")
-        else:
-            step("DaVinci Resolve timeline built live")
-            for k, v in summary.items():
-                info(f"  {k}: {v}")
-            info("Switch to Resolve's Edit page -- captions are editable subtitles.")
-            info("For conversational edits: uv run resolve-mcp")
-            return
-    out = build_from_project(args.name, pdir)
-    step("DaVinci Resolve project ready (FCPXML)")
-    info(f"Open in Resolve:  File > Import > Timeline  ->  {out}")
-
-
-# ---------------------------------------------------------------------------
-# finalize -- one double-clickable final video (music + captions + overlays)
+# finalize -- render the staged studio with Remotion into one FINAL mp4
 # ---------------------------------------------------------------------------
 def cmd_finalize(args: argparse.Namespace) -> None:
     pdir = require_project(args.name)
-    from .finalize import finalize
     try:
-        out = finalize(args.name, pdir)
+        out = render_studio(args.name, pdir)
     except FileNotFoundError as exc:
         fail(str(exc))
     step("Final video ready")
@@ -243,7 +213,7 @@ def cmd_finalize(args: argparse.Namespace) -> None:
 def cmd_demo(args: argparse.Namespace) -> None:
     # demo is just edit with a default short window and silence trim on.
     if args.seconds is None:
-        args.seconds = 120.0
+        args.seconds = CONFIG.defaults.demo_seconds
     cmd_edit(args)
 
 
@@ -271,7 +241,7 @@ def cmd_info(args: argparse.Namespace) -> None:
 def cmd_not_yet(phase: str):
     def _run(args: argparse.Namespace) -> None:
         fail(f"'{args.command}' arrives in {phase}. "
-             "Available now: init, add, transcribe, edit, demo, info.")
+             "Available now: init, add, transcribe, edit, finalize, demo, info.")
     return _run
 
 
@@ -317,20 +287,18 @@ def build_parser() -> argparse.ArgumentParser:
         parser.add_argument("--start", type=float, default=0.0, help="window start offset")
         parser.add_argument("--no-silence", action="store_true",
                             help="skip dead-silence trimming")
-        parser.add_argument("--words", type=int, default=d.words_per,
-                            help="words per animated caption")
         parser.add_argument("--model", default=d.model, help="tiny|base|small|medium|large-v3")
         parser.add_argument("--device", default=d.device, choices=["cpu", "cuda"])
         parser.add_argument("--engine", default=d.engine)
         parser.add_argument("--language", default=d.language or None, help="force language")
-        parser.add_argument("--brand", default=None, help="caption style preset")
+        parser.add_argument("--brand", default=None, help="brand preset (brands/<brand>.json)")
 
     p = sub.add_parser("edit",
-                       help="full cut -> DaVinci Resolve FCPXML (open for the last edit)")
+                       help="full cut -> staged into the Remotion studio (preview + finalize)")
     _edit_args(p)
     p.set_defaults(func=cmd_edit)
 
-    p = sub.add_parser("demo", help="quick 120s test cut with captions")
+    p = sub.add_parser("demo", help="quick 120s test cut staged into the studio")
     _edit_args(p)
     p.set_defaults(func=cmd_demo)
 
@@ -339,21 +307,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_info)
 
     p = sub.add_parser(
-        "resolve",
-        help="build a DaVinci Resolve timeline from the cut (Resolve must be running)")
-    p.add_argument("name")
-    p.add_argument("--timeline", default=None, help="timeline name override")
-    p.add_argument("--file", action="store_true",
-                   help="write an FCPXML to open manually (skip live scripting)")
-    p.set_defaults(func=cmd_resolve)
-
-    p = sub.add_parser(
         "finalize",
-        help="composite music + captions + Remotion overlays -> one FINAL mp4 + launchers")
+        help="render the staged studio with Remotion -> output/*.FINAL.mp4 + launcher")
     p.add_argument("name")
     p.set_defaults(func=cmd_finalize)
 
-    for name, phase in (("prepare", "a later phase"), ("render", "a later phase")):
+    for name, phase in (("prepare", "a later phase"),):
         p = sub.add_parser(name, help=f"(not implemented -- {phase})")
         p.add_argument("name")
         p.set_defaults(func=cmd_not_yet(phase))

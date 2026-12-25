@@ -12,17 +12,22 @@ over architecture.** Build one phase at a time; test and report limits.
 - Projects live in `workspace/projects/<name>/` (raw/ audio/ transcripts/ edits/
   assets/ previews/ output/ + project.json).
 - The project is a uv package; the CLI is `uv run produce <command>`. Commands:
-  `init`, `add`, `transcribe`, `edit`, `demo`, `info`. `edit` is the full cut
-  (trim dead silence → transcribe → animated captions → a Kdenlive-ready
-  `.kdenlive` project in `output/`). `prepare`/`render` are planned.
+  `init`, `add`, `transcribe`, `edit`, `finalize`, `demo`, `info`. `edit` is the
+  full cut (trim dead silence → transcribe → **stage the cut, captions, brand
+  and overlays into the Remotion project**). `finalize` renders the staged
+  `StudioVideo` composition → `output/*.FINAL.mp4`. `prepare` is planned.
+- **Remotion is the single edit/render surface** — never re-introduce DaVinci
+  Resolve or Kdenlive. Preview with `cd remotion && npm start`.
 - Status and plan: `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/PRODUCTION-SOP.md`.
 
 ## Route the request
 - "transcribe / caption / subtitles from a recording" → **transcribe-video** skill.
 - "fix / review / clean the transcript" → **correct-transcript** skill.
-- "what to cut / hooks / overlays / clips" → **editing-plan** skill (Phase 4).
-- "render / animate / Remotion" → Phase 2+, not built yet; say so and point to
-  `remotion/README.md` and `docs/ROADMAP.md`.
+- "what to cut / hooks / overlays / clips" → **editing-plan** skill (writes
+  `edits/overlays.json` + `editing-plan.json`).
+- "render / animate / Remotion / preview / final video" → `produce edit` then
+  `produce finalize`; tune the look in `remotion/src/` (see `remotion/README.md`
+  and `docs/FINISHING-PATTERN.md`).
 
 ## Non-negotiable rules
 - Preserve the speaker's **original language**; never auto-translate.
