@@ -2,6 +2,7 @@
 
 Commands:
     init        create an isolated project workspace
+    new         scaffold a project from a reusable template (brand+style+structure)
     add         copy an external recording into the project's raw/ folder
     transcribe  raw video -> audio -> multilingual transcript + SRT + captions
     edit        the full cut: trim dead silence -> transcribe -> stage the cut,
@@ -27,8 +28,9 @@ import datetime as _dt
 import shutil
 from pathlib import Path
 
-from .common import (fail, info, load_brand, media_duration, project_dir,
-                     read_json, require_project, step, warn, write_json)
+from .common import (fail, info, list_templates, load_brand, load_template,
+                     media_duration, project_dir, read_json, require_project,
+                     step, warn, write_json)
 from .config import CONFIG
 from .extract_audio import extract_audio
 from .generate_subtitles import generate
@@ -53,6 +55,7 @@ def cmd_init(args: argparse.Namespace) -> None:
         "name": args.name,
         "created": _dt.date.today().isoformat(),
         "brand": args.brand,
+        "style": args.style,
         "format": args.format,
         "language": args.language,   # null => auto-detect
         "stages": {
@@ -64,6 +67,59 @@ def cmd_init(args: argparse.Namespace) -> None:
     }
     write_json(pdir / "project.json", project)
     info(f"Project ready at {CONFIG.rel(pdir)}")
+    info(f"Next: drop your recording in {CONFIG.rel(pdir / 'raw')}, then run:")
+    info(f"    uv run produce edit {args.name}")
+
+
+# ---------------------------------------------------------------------------
+# new -- scaffold a project from a reusable template (brand+style+structure)
+# ---------------------------------------------------------------------------
+def cmd_new(args: argparse.Namespace) -> None:
+    tpl = load_template(args.template)
+    if tpl is None:
+        avail = ", ".join(list_templates()) or "(none found)"
+        fail(f"Template '{args.template}' not found. Available: {avail}")
+
+    pdir = project_dir(args.name)
+    if pdir.exists() and any(pdir.iterdir()):
+        fail(f"'{pdir}' already exists and is not empty. Pick another name.")
+    d = CONFIG.defaults
+    step(f"Creating project '{args.name}' from template '{tpl['id']}'")
+    for sub in CONFIG.subdirs:
+        (pdir / sub).mkdir(parents=True, exist_ok=True)
+
+    project = {
+        "name": args.name,
+        "created": _dt.date.today().isoformat(),
+        "template": tpl["id"],
+        "brand": args.brand or tpl.get("brand", d.brand),
+        "style": args.style or tpl.get("style", d.style),
+        "format": args.format or tpl.get("format", d.format),
+        "language": args.language,            # null => auto-detect
+        "voiceover": tpl.get("voiceover", "script"),
+        "stages": {
+            "audio_extracted": False,
+            "transcribed": False,
+            "reviewed": False,
+            "edited": False,
+        },
+    }
+    write_json(pdir / "project.json", project)
+
+    # the segment outline to fill in, straight from the template
+    structure = {
+        "template": tpl["id"],
+        "banks": tpl.get("banks", []),
+        "skills": tpl.get("skills", []),
+        "music": tpl.get("music", {}),
+        "segments": tpl.get("structure", []),
+    }
+    write_json(pdir / "edits" / "structure.json", structure)
+
+    info(f"Project ready at {CONFIG.rel(pdir)}  "
+         f"(brand={project['brand']}, style={project['style']}, "
+         f"format={project['format']}, voiceover={project['voiceover']})")
+    info(f"Outline to fill: {CONFIG.rel(pdir / 'edits' / 'structure.json')}")
     info(f"Next: drop your recording in {CONFIG.rel(pdir / 'raw')}, then run:")
     info(f"    uv run produce edit {args.name}")
 
@@ -241,7 +297,7 @@ def cmd_info(args: argparse.Namespace) -> None:
 def cmd_not_yet(phase: str):
     def _run(args: argparse.Namespace) -> None:
         fail(f"'{args.command}' arrives in {phase}. "
-             "Available now: init, add, transcribe, edit, finalize, demo, info.")
+             "Available now: init, new, add, transcribe, edit, finalize, demo, info.")
     return _run
 
 
@@ -258,11 +314,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("name")
     p.add_argument("--brand", default=d.brand,
                    help="branding preset (brands/<brand>.json)")
+    p.add_argument("--style", default=d.style,
+                   help="motion/direction preset (styles/<style>.json)")
     p.add_argument("--format", default=d.format,
                    choices=["shorts", "landscape", "square", "portrait"])
     p.add_argument("--language", default=d.language or None,
                    help="default language code (en/tl/ceb); omit to auto-detect")
     p.set_defaults(func=cmd_init)
+
+    p = sub.add_parser("new",
+                       help="scaffold a project from a reusable template")
+    p.add_argument("name")
+    p.add_argument("--template", required=True,
+                   help=f"template recipe (templates/<name>.json); available: "
+                        f"{', '.join(list_templates()) or 'none'}")
+    p.add_argument("--brand", default=None, help="override the template's brand")
+    p.add_argument("--style", default=None, help="override the template's style")
+    p.add_argument("--format", default=None,
+                   choices=["shorts", "landscape", "square", "portrait"],
+                   help="override the template's format")
+    p.add_argument("--language", default=d.language or None,
+                   help="default language code (en/tl/ceb); omit to auto-detect")
+    p.set_defaults(func=cmd_new)
 
     p = sub.add_parser("transcribe", help="audio + multilingual transcript + SRT")
     p.add_argument("name")

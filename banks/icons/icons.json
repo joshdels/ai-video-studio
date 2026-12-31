@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "kind": "icons",
+  "description": "Icon dictionary. The AI picks an icon by name/tags. Each entry maps a semantic name to a Lucide name (primary render path via lucide-react in Remotion), an optional Esri Calcite name (great for geospatial/mapping), and a local offline-fallback SVG in svg/ (stroke=currentColor, so brand/style colours apply).",
+  "render": {
+    "primary": "lucide",
+    "lucidePackage": "lucide-react",
+    "fallback": "svg",
+    "note": "Download full icon packs (lucide / fontawesome / esri-calcite) into banks/icons/vendor/ — that folder is git-ignored. Only this dictionary and our small svg/ fallback set are committed."
+  },
+  "sets": {
+    "lucide": "https://lucide.dev/icons/",
+    "esri-calcite": "https://developers.arcgis.com/calcite-design-system/icons/",
+    "fontawesome": "https://fontawesome.com/icons"
+  },
+  "folder": "svg",
+  "defaultStyle": "line",
+  "icons": [
+    { "name": "map-pin",      "tags": ["location", "place", "pin", "map", "where"],          "lucide": "map-pin",       "esri": "pin",            "file": "map-pin.svg" },
+    { "name": "layers",       "tags": ["layers", "map", "stack", "data", "gis"],             "lucide": "layers",        "esri": "layers",         "file": "layers.svg" },
+    { "name": "globe",        "tags": ["globe", "world", "global", "earth", "coverage"],      "lucide": "globe",         "esri": "globe",          "file": "globe.svg" },
+    { "name": "ruler",        "tags": ["measure", "ruler", "accuracy", "survey", "distance"], "lucide": "ruler",         "esri": "measure",        "file": "ruler.svg" },
+    { "name": "chart-bar",    "tags": ["chart", "data", "analytics", "results", "numbers"],   "lucide": "bar-chart-3",   "esri": "graph-bar",      "file": "chart-bar.svg" },
+    { "name": "check-circle", "tags": ["check", "done", "success", "benefit", "confirm"],     "lucide": "circle-check",  "esri": "check-circle-f", "file": "check-circle.svg" },
+    { "name": "arrow-right",  "tags": ["arrow", "next", "cta", "go", "forward"],              "lucide": "arrow-right",   "esri": "arrow-right",    "file": "arrow-right.svg" },
+    { "name": "play",         "tags": ["play", "video", "start", "demo"],                     "lucide": "play-circle",   "esri": "play-circle-f",  "file": "play.svg" },
+    { "name": "search",       "tags": ["search", "find", "lookup", "query", "parcel"],         "lucide": "search",        "esri": "search",         "file": "" },
+    { "name": "map",          "tags": ["map", "basemap", "context", "location"],               "lucide": "map",           "esri": "basemap",        "file": "" },
+    { "name": "scissors",     "tags": ["subdivide", "split", "cut", "divide", "lot"],           "lucide": "scissors",      "esri": "scissors",       "file": "" },
+    { "name": "file-text",    "tags": ["report", "document", "export", "records", "data"],      "lucide": "file-text",     "esri": "file-report",    "file": "" }
+  ]
+}

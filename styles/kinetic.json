@@ -1,0 +1,18 @@
+{
+  "id": "kinetic",
+  "name": "Kinetic / Social",
+  "description": "Punchy short-form energy for shorts/reels. Keep every second earning attention.",
+  "direction": "Hook in the first 1.5 seconds. Fast, rhythmic cuts on the beat. Word-by-word pop captions that the eye can't ignore. Frequent b-roll and icon pops to reinforce each keyword. High energy, never dull, but still on-brand — motion with purpose, not chaos.",
+  "pacing": { "avgShotSeconds": 2.0, "cutsPerMinute": 28, "energy": "punchy" },
+  "motion": {
+    "captionAnimation": "pop",
+    "overlayAnimation": "pop",
+    "transition": "zoom",
+    "iconStyle": "solid"
+  },
+  "broll": { "density": "high", "source": "mixed" },
+  "music": { "mood": "upbeat", "volume": 0.16 },
+  "captions": { "position": "center", "fontScale": 1.1 },
+  "transcription": { "initialPrompt": "" },
+  "notes": "Default for shorts/reels. Pairs with the slides and montage skills."
+}

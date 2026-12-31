@@ -11,6 +11,7 @@ import {
 } from "remotion";
 import { Captions } from "./Captions";
 import { Overlay } from "./Overlay";
+import { SegmentView } from "./SegmentView";
 import type { Brand, StudioProps } from "./types";
 
 /**
@@ -84,6 +85,7 @@ export const StudioVideo: React.FC<StudioProps> = ({
   brand,
   captions,
   overlays,
+  segments,
   music,
   musicVolume,
   captionPosition,
@@ -98,6 +100,27 @@ export const StudioVideo: React.FC<StudioProps> = ({
   const accent = b.colors?.secondary ?? b.colors?.highlight ?? "#F4A300";
   const bg = b.colors?.background ?? "#0E1116";
   const text = b.colors?.text ?? "#FFFFFF";
+
+  // --- Segment timeline (montage / ad). When present it IS the video. ---
+  const segs = segments ?? [];
+  if (segs.length > 0) {
+    let acc = 0;
+    return (
+      <AbsoluteFill style={{ backgroundColor: "#000000" }}>
+        {music ? <Audio src={staticFile(music)} volume={musicVolume ?? 0.2} /> : null}
+        {segs.map((seg, i) => {
+          const from = Math.round(acc * fps);
+          const durF = Math.max(1, Math.round((seg.duration || 3) * fps));
+          acc += seg.duration || 3;
+          return (
+            <Sequence key={i} from={from} durationInFrames={durF}>
+              <SegmentView seg={seg} brand={b} accent={accent} overlayPlace={overlayPosition} />
+            </Sequence>
+          );
+        })}
+      </AbsoluteFill>
+    );
+  }
 
   const cards = showBrandCards !== false;
   const introFrames = cards && b.name ? Math.round(fps * 2.2) : 0;
@@ -133,7 +156,7 @@ export const StudioVideo: React.FC<StudioProps> = ({
           from={Math.round(o.start * fps)}
           durationInFrames={Math.max(1, Math.round((o.duration || 4) * fps))}
         >
-          <Overlay label={o.label} sub={o.sub} accent={accent} place={overlayPosition} />
+          <Overlay label={o.label} sub={o.sub} accent={accent} place={overlayPosition} icon={o.icon} />
         </Sequence>
       ))}
 

@@ -9,6 +9,13 @@ to follow this without writing code. (Stages 8+ arrive in later phases.)
    ```
    uv run produce init my-video --brand topmap --format shorts
    ```
+   Or scaffold from a reusable template (brand + style + structure in one go):
+   ```
+   uv run produce new my-video --template product-intro
+   ```
+   Templates: `product-intro`, `montage`, `voiceover`, `talking-head`
+   (see `templates/README.md`). `new` also writes `edits/structure.json` — the
+   segment outline to fill.
 3. **Add the recording** to `workspace/projects/my-video/raw/`
    (or `uv run produce add my-video /path/to/file.mp4`).
 4. *(optional)* Add music to `assets/` — either drop your own licensed file, or

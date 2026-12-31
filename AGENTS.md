@@ -58,3 +58,17 @@ duplicate the `remotion/` folder. **The finishing recipe is
 overlays/icons and a one-shot renderer are planned (`docs/ROADMAP.md`,
 `docs/ARCHITECTURE.md`). The project-operator workflow lives in Claude skills
 under `.claude/skills/` — see `.claude/skills/README.md`.
+
+## Creative layer
+A video is **brand** (`brands/`, who it's for) × **style** (`styles/`, how it
+looks & moves) × **format** (aspect ratio) × **banks** (`banks/`, local asset
+dictionaries the AI scans). Styles are motion/direction presets
+(`styles/STYLE.md`; load with `common.load_style`). Banks are committed JSON
+dictionaries — `banks/broll`, `banks/sfx`, `banks/icons` (Lucide names + Esri
+Calcite + an offline SVG fallback; packs in `banks/icons/vendor/` are
+git-ignored) — loaded with `common.load_bank`; see `banks/README.md`. Reusable
+`templates/` (brand+style+structure) are planned. Alongside the operator skills
+there are **director skills** — `style-direction`, `apple-design`, `slides`,
+`montage`, `voiceover` — that shape the look and structure. External generators
+(AI images, Google image references, cloud voiceover) stay **opt-in behind
+swappable engines**, keyed and off by default — local-first still holds.

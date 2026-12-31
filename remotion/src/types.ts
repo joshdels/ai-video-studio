@@ -24,6 +24,7 @@ export const overlaySchema = z.object({
   sub: z.string(),
   start: z.number(), // seconds
   duration: z.number(), // seconds
+  icon: z.string().nullable().optional(), // lucide name (banks/icons/icons.json)
 });
 export type OverlayItem = z.infer<typeof overlaySchema>;
 
@@ -63,6 +64,29 @@ export const brandSchema = z
   .passthrough();
 export type Brand = z.infer<typeof brandSchema>;
 
+// A montage/ad is an ordered list of segments (the segment timeline). Each is
+// a real footage window ("clip"), an AI/stock image ("image"), or a branded
+// text card ("card"). An "image" with no src renders as a labeled placeholder
+// (the AI visual isn't generated yet) — the "storyboard first" workflow.
+export const SEGMENT_KINDS = ["clip", "image", "card"] as const;
+export const SEGMENT_MOTIONS = ["none", "kenburns", "zoom-in", "zoom-out"] as const;
+
+export const segmentSchema = z.object({
+  kind: z.enum(SEGMENT_KINDS),
+  src: z.string().nullable().default(null), // staticFile path (clip/image)
+  clipStart: z.number().default(0), // seconds into src, for a clip window
+  duration: z.number(), // seconds on the timeline
+  label: z.string().default(""),
+  sub: z.string().default(""),
+  icon: z.string().nullable().optional(), // lucide name
+  motion: z.enum(SEGMENT_MOTIONS).default("kenburns"),
+  sfx: z.string().nullable().optional(), // staticFile path to a short sfx wav
+  placeholder: z.string().nullable().optional(), // brief for a not-yet-made AI visual
+  bg: z.string().nullable().optional(), // override background color
+  frame: z.enum(["full", "product"]).optional(), // image layout: full-bleed photo vs product shot on brand frame
+});
+export type Segment = z.infer<typeof segmentSchema>;
+
 export const CAPTION_POSITIONS = ["top", "center", "bottom"] as const;
 export const OVERLAY_POSITIONS = [
   "bottom-left",
@@ -82,6 +106,9 @@ export const studioSchema = z.object({
   brand: brandSchema.default({}),
   captions: z.array(captionSchema).default([]),
   overlays: z.array(overlaySchema).default([]),
+  // segment timeline (montage/ad). When non-empty it IS the video; the single
+  // `video` + captions path is used only when there are no segments.
+  segments: z.array(segmentSchema).default([]),
   music: z.string().nullable().default(null),
 
   // --- Look: live controls in Studio (override the brand preset) ---
@@ -105,6 +132,7 @@ export const DEFAULT_STUDIO_PROPS: StudioProps = {
   brand: {},
   captions: [],
   overlays: [],
+  segments: [],
   music: null,
   musicVolume: 0.12,
   captionPosition: undefined,

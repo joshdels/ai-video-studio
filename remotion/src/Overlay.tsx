@@ -6,6 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { Icon } from "./Icon";
 
 /**
  * SectionLabel — an informational lower-third for the Parcel Manager walkthrough.
@@ -23,9 +24,10 @@ export type OverlayProps = {
   sub: string;
   accent: string;
   place?: OverlayPlace;
+  icon?: string | null;
 };
 
-export const Overlay: React.FC<OverlayProps> = ({ label, sub, accent, place = "bottom-left" }) => {
+export const Overlay: React.FC<OverlayProps> = ({ label, sub, accent, place = "bottom-left", icon }) => {
   const isTop = place.startsWith("top");
   const isCenter = place.endsWith("center");
   const frame = useCurrentFrame();
@@ -69,6 +71,25 @@ export const Overlay: React.FC<OverlayProps> = ({ label, sub, accent, place = "b
           fontFamily: "Inter, Arial, sans-serif",
         }}
       >
+        {/* icon chip (optional) */}
+        {icon ? (
+          <div
+            style={{
+              width: Math.round(height * 0.11),
+              height: Math.round(height * 0.11),
+              marginRight: pad * 0.7,
+              borderRadius: 18,
+              background: "rgba(14, 17, 22, 0.93)",
+              borderBottom: `${Math.round(height * 0.004)}px solid ${accent}`,
+              boxShadow: "0 8px 30px rgba(0,0,0,0.4)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Icon name={icon} color={accent} size={Math.round(height * 0.06)} strokeWidth={2.9} />
+          </div>
+        ) : null}
         {/* accent bar */}
         <div
           style={{

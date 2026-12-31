@@ -1,0 +1,19 @@
+{
+  "id": "voiceover",
+  "name": "Voiceover Explainer",
+  "description": "Narration over b-roll and slides — 'me talking over' or an information-led explainer. The voice carries the story; visuals support it.",
+  "brand": "topmap",
+  "style": "clean",
+  "format": "landscape",
+  "voiceover": "script",
+  "banks": ["broll", "sfx", "icons"],
+  "music": { "mood": "ambient", "volume": 0.1 },
+  "skills": ["voiceover", "slides", "style-direction"],
+  "structure": [
+    { "segment": "intro",   "seconds": 6,  "notes": "Set up what this explains and why it matters. VO over an establishing shot." },
+    { "segment": "point-1", "seconds": 15, "notes": "First idea. VO + supporting b-roll + a keyword slide." },
+    { "segment": "point-2", "seconds": 15, "notes": "Second idea. Same rhythm; swap the b-roll and keyword." },
+    { "segment": "point-3", "seconds": 15, "notes": "Third idea or a worked example. Stat reveal if there's a number." },
+    { "segment": "recap-cta","seconds": 7, "notes": "One-line recap, then the brand CTA card." }
+  ]
+}

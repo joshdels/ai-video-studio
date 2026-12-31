@@ -1,0 +1,17 @@
+{
+  "id": "talking-head",
+  "name": "Talking Head",
+  "description": "To-camera piece with word-level captions — the classic cut the base pipeline already produces. You speak; silence is trimmed; captions and light overlays finish it.",
+  "brand": "topmap",
+  "style": "kinetic",
+  "format": "shorts",
+  "voiceover": "none",
+  "banks": ["sfx", "icons"],
+  "music": { "mood": "upbeat", "volume": 0.12 },
+  "skills": ["editing-plan", "slides"],
+  "structure": [
+    { "segment": "hook",   "seconds": 3,  "notes": "First sentence is the hook. Pop captions from frame one." },
+    { "segment": "body",   "seconds": 40, "notes": "You talking. Trim dead silence; captions track every word; keyword icons pop." },
+    { "segment": "cta",    "seconds": 5,  "notes": "Tell them the one next step. Brand CTA card." }
+  ]
+}

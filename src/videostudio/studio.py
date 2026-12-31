@@ -101,13 +101,104 @@ def _load_overlays(pdir: Path) -> list[dict]:
     items = data.get("overlays", data) if isinstance(data, dict) else data
     out: list[dict] = []
     for o in items if isinstance(items, list) else []:
-        out.append({
+        entry = {
             "label": str(o.get("label", "")),
             "sub": str(o.get("sub", "")),
             "start": float(o.get("start", o.get("t", 0)) or 0),
             "duration": float(o.get("duration", 4.0) or 4.0),
-        })
+        }
+        icon = o.get("icon")
+        if icon:
+            entry["icon"] = str(icon)   # lucide name (banks/icons/icons.json)
+        out.append(entry)
     return out
+
+
+def _resolve_sfx(pdir: Path, token: str | None) -> Path | None:
+    """Resolve an sfx token: a bank id (assets/sfx/<id>.wav or the sfx bank) or a path."""
+    if not token:
+        return None
+    p = Path(token)
+    if p.is_file():
+        return p
+    cand = pdir / "assets" / "sfx" / f"{token}.wav"
+    if cand.is_file():
+        return cand
+    bank = CONFIG.banks / "sfx" / "audio" / f"{token}.wav"
+    return bank if bank.is_file() else None
+
+
+# ---------------------------------------------------------------------------
+# build: stage a montage/ad segment timeline into the Remotion project
+# ---------------------------------------------------------------------------
+def build_segments_studio(project_name: str, pdir: Path, source_video: Path | None,
+                          brand: dict | None, segments: list[dict],
+                          music: Path | None = None,
+                          music_volume: float = 0.28,
+                          fps_override: int | None = None,
+                          render_scale: float | None = None) -> Path:
+    """Stage a montage/ad timeline (list of segment dicts) into Remotion.
+
+    Each segment: {kind: clip|image|card, duration, label, sub, icon, motion,
+    sfx, src, clipStart, placeholder, bg}. 'clip' windows index into
+    *source_video*; 'image' uses assets/<src> (or renders as a placeholder when
+    src is absent); 'card' is a branded text card. sfx is a bank id or a path.
+    """
+    step(f"Staging montage '{project_name}' ({len(segments)} segments)")
+    if source_video is not None:
+        width, height, fps, _ = _video_geometry(source_video)
+        source_static: str | None = _stage(source_video, project_name)
+    else:
+        width, height, fps, source_static = 1920, 1080, 30, None
+
+    staged: list[dict] = []
+    total = 0.0
+    for s in segments:
+        seg = {k: v for k, v in s.items() if not k.startswith("_")}
+        kind = seg.get("kind", "image")
+        total += float(seg.get("duration", 3.0) or 3.0)
+        if kind == "clip":
+            seg["src"] = source_static
+        elif kind == "image" and seg.get("src"):
+            img = pdir / "assets" / str(seg["src"])
+            seg["src"] = _stage(img, project_name) if img.is_file() else None
+        else:
+            seg["src"] = None
+        sfx = _resolve_sfx(pdir, seg.get("sfx"))
+        seg["sfx"] = _stage(sfx, project_name) if sfx else None
+        staged.append(seg)
+
+    if music is None:
+        music = _find_music(pdir)
+    music_src = _stage(music, project_name) if music else None
+    out_fps = int(fps_override) if fps_override else fps
+    frames = max(1, round(total * out_fps))
+
+    props = {
+        "project": project_name,
+        "video": "",
+        "width": width, "height": height, "fps": out_fps,
+        "durationInFrames": frames,
+        "brand": brand or {},
+        "captions": [],
+        "overlays": [],
+        "segments": staged,
+        "music": music_src,
+        "musicVolume": music_volume,
+        "captionNudge": 10,
+        "overlayPosition": "bottom-center",
+        "showBrandCards": False,
+    }
+    if render_scale:
+        props["renderScale"] = float(render_scale)
+    props_dir = CONFIG.remotion_dir / "props"
+    props_dir.mkdir(parents=True, exist_ok=True)
+    props_path = props_dir / f"{project_name}.json"
+    write_json(props_path, props)
+    info(f"staged {len(staged)} segments, total {total:.1f}s "
+         f"({frames} frames @ {out_fps}fps)" + (", music" if music_src else ", no music"))
+    info(f"preview live:  cd {CONFIG.rel(CONFIG.remotion_dir)} && npm start")
+    return props_path
 
 
 # ---------------------------------------------------------------------------
@@ -169,8 +260,10 @@ def render_studio(project_name: str, pdir: Path) -> Path:
         warn(f"remotion/node_modules missing -- run 'npm install' in "
              f"{CONFIG.rel(CONFIG.remotion_dir)} first.")
 
-    base = read_json(props_path).get("project", project_name)
-    video_name = Path(read_json(props_path)["video"]).stem
+    props = read_json(props_path)
+    base = props.get("project", project_name)
+    # segment timelines have an empty `video`; fall back to the project name.
+    video_name = Path(props.get("video") or "").stem or base
     out = pdir / "output" / f"{video_name}.FINAL.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -182,6 +275,9 @@ def render_studio(project_name: str, pdir: Path) -> Path:
         f"--codec={CONFIG.remotion.codec}",
         f"--crf={CONFIG.remotion.crf}",
     ]
+    scale = props.get("renderScale")
+    if scale:
+        cmd.append(f"--scale={scale}")
     run(cmd, cwd=str(CONFIG.remotion_dir))
 
     info(f"FINAL video: {CONFIG.rel(out)}")

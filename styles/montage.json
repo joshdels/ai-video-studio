@@ -1,0 +1,27 @@
+{
+  "id": "montage",
+  "name": "Montage / Promo Ad",
+  "description": "A promotional ad: real footage + product-box renders cut to upbeat music and SFX, over bold TopMap brand frames. No talking head.",
+  "direction": "Make it feel like an advertisement, not a screen recording. Light cream brand frames carry a brand-tinted (brown), softly blurred cadastral-map background with a radial cream wash for legibility; a bold, WIDE 'TOPMAP SOLUTIONS' wordmark + logo + tagline on top, website footer below. Hook / market / benefit are clean UPPERCASE brown headlines with one bold line icon (no body paragraphs, no 'AI' chips). Reveal is a brand card (product name, with TopMap Solutions above via the frame header). Demo beats are real footage windows, muted, each with one plain-language lower-third + a bold icon; confirm each clipStart against the raw clip. The product-box render appears ONCE, as the final frame, with the CTA + logo + website. Hard cuts on the beat — static frames, NO zoom or Ken-Burns. One plain-language idea per frame, no jargon. Upbeat music leads; an SFX lands on every cut.",
+  "pacing": { "avgShotSeconds": 5.0, "cutsPerMinute": 12, "energy": "upbeat" },
+  "motion": {
+    "captionAnimation": "fade",
+    "overlayAnimation": "slide-in",
+    "transition": "cut",
+    "iconStyle": "bold-line",
+    "iconStrokeWidth": 2.9,
+    "zoom": "none"
+  },
+  "frames": {
+    "background": "brand parcel-map, sepia/brown-tinted, blur ~0.6px, opacity ~0.32, radial cream wash",
+    "wordmark": "uppercase, weight 900, wide tracking (scaleX 1.06)",
+    "heroText": "uppercase brown, weight 900, orange accent underline",
+    "productShot": "box render on cream, soft drop shadow, caption + logo + website — final scene only"
+  },
+  "broll": { "density": "high", "source": "mixed" },
+  "music": { "mood": "upbeat-corporate", "file": "promo-upbeat", "volume": 0.4 },
+  "render": { "fps": 30, "scale": 0.75, "crf": 18, "note": "Static frames: 30fps renders ~2x faster than 60 with no visible difference. scale 0.75 of a 1440p source = 1080p." },
+  "captions": { "position": "bottom", "fontScale": 1.0 },
+  "transcription": { "initialPrompt": "" },
+  "notes": "Pairs with the montage skill and the segment timeline (edits/segments.json). Brand frames follow brands/topmapsolutions (cream + brown + orange) with brands/topmapsolutions/parcel-plan-map.png as the frame texture. Promo bed from gen-sounds (assets/music/promo-upbeat.wav). SFX accents on cuts; clip audio muted so music leads. First realized in workspace/projects/parcel_buddy."
+}

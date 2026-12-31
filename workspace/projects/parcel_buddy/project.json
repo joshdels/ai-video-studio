@@ -1,0 +1,17 @@
+{
+  "name": "parcel_buddy",
+  "created": "2026-12-31",
+  "template": "montage",
+  "brand": "topmapsolutions",
+  "style": "montage",
+  "format": "landscape",
+  "language": null,
+  "voiceover": "none",
+  "stages": {
+    "audio_extracted": true,
+    "transcribed": true,
+    "reviewed": false,
+    "edited": true
+  },
+  "source": "parcel_buddy_demo.mp4"
+}

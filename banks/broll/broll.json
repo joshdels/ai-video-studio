@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "kind": "broll",
+  "description": "B-roll catalogue. The AI matches transcript/script keywords against tags + when_to_use to propose cut-aways. An empty file means the clip is described but not yet sourced.",
+  "folder": "clips",
+  "clips": [
+    {
+      "id": "aerial-city-grid",
+      "tags": ["aerial", "drone", "city", "urban", "map", "survey", "coverage"],
+      "description": "Slow aerial push over a dense city grid at golden hour.",
+      "when_to_use": "Establishing shot; talking about coverage, scale, or mapping a whole area.",
+      "file": "",
+      "duration": null,
+      "source": "to-source"
+    },
+    {
+      "id": "hands-on-tablet-map",
+      "tags": ["hands", "tablet", "ui", "map", "software", "demo", "touch"],
+      "description": "Close-up of hands panning and zooming a map on a tablet.",
+      "when_to_use": "Showing the product in use; 'easy to use', 'on any device', interactive map.",
+      "file": "",
+      "duration": null,
+      "source": "to-source"
+    },
+    {
+      "id": "surveyor-field",
+      "tags": ["surveyor", "field", "gps", "tripod", "outdoor", "measure", "land"],
+      "description": "Surveyor setting up GPS equipment on a tripod in the field.",
+      "when_to_use": "Ground-truth, accuracy, real-world data capture, 'from the field to the map'.",
+      "file": "",
+      "duration": null,
+      "source": "to-source"
+    },
+    {
+      "id": "data-dashboard-scroll",
+      "tags": ["dashboard", "data", "charts", "analytics", "screen", "numbers"],
+      "description": "Screen recording scrolling a clean analytics dashboard.",
+      "when_to_use": "Talking about insights, reporting, numbers, results.",
+      "file": "",
+      "duration": null,
+      "source": "to-source"
+    },
+    {
+      "id": "team-meeting-table",
+      "tags": ["team", "meeting", "office", "people", "collaborate", "discuss"],
+      "description": "Small team around a table pointing at a shared screen.",
+      "when_to_use": "Collaboration, 'works for your whole team', decision-making.",
+      "file": "",
+      "duration": null,
+      "source": "to-source"
+    }
+  ]
+}

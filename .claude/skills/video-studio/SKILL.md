@@ -21,6 +21,7 @@ over architecture.** Build one phase at a time; test and report limits.
 - Status and plan: `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/PRODUCTION-SOP.md`.
 
 ## Route the request
+Operator skills (run the pipeline):
 - "transcribe / caption / subtitles from a recording" → **transcribe-video** skill.
 - "fix / review / clean the transcript" → **correct-transcript** skill.
 - "what to cut / hooks / overlays / clips" → **editing-plan** skill (writes
@@ -28,6 +29,18 @@ over architecture.** Build one phase at a time; test and report limits.
 - "render / animate / Remotion / preview / final video" → `produce edit` then
   `produce finalize`; tune the look in `remotion/src/` (see `remotion/README.md`
   and `docs/FINISHING-PATTERN.md`).
+
+Director skills (shape the creative look & structure):
+- "style / look / vibe / direction / animation feel" → **style-direction** skill
+  (picks/defines `styles/<style>.json`).
+- "Apple / minimal / premium / cleaner / less busy" → **apple-design** skill.
+- "slides / title cards / big text / stat reveal / kinetic text" → **slides** skill.
+- "montage / sizzle reel / b-roll + music / no talking head" → **montage** skill.
+- "voiceover / VO / narration / me talking over / voice clone" → **voiceover** skill.
+
+The creative layer: **brand** (`brands/`, who) × **style** (`styles/`, how it
+moves) × **format** (aspect ratio) × **banks** (`banks/` b-roll, sfx, icons —
+dictionaries the AI scans). See `styles/STYLE.md` and `banks/README.md`.
 
 ## Non-negotiable rules
 - Preserve the speaker's **original language**; never auto-translate.

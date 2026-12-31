@@ -1,0 +1,38 @@
+{
+  "id": "topmapsolutions",
+  "name": "TopMap Solutions",
+  "tagline": "Smarter Land Records. Faster and Accurate Decisions.",
+  "website": "www.topmapsolutions.com",
+  "colors": {
+    "primary": "#4A3524",
+    "secondary": "#E0892B",
+    "background": "#F2EDE3",
+    "text": "#2A1E14",
+    "highlight": "#E0892B",
+    "muted": "#6E4F37",
+    "tan": "#C9B48F"
+  },
+  "typography": {
+    "heading": "Montserrat",
+    "body": "Inter",
+    "caption": "Montserrat"
+  },
+  "logo": {
+    "light": "brands/topmapsolutions/logo-mark.png",
+    "dark": "brands/topmapsolutions/logo-mark.png",
+    "appicon": "brands/topmapsolutions/logo-appicon.png"
+  },
+  "backgroundTexture": "brands/topmapsolutions/parcel-plan-map.png",
+  "products": "brands/topmapsolutions/products",
+  "captions": {
+    "wordsPerCaption": 4,
+    "activeWordColor": "#E0892B",
+    "outline": true,
+    "shadow": true,
+    "position": "bottom",
+    "fontSize": 60
+  },
+  "animations": { "preset": "subtle", "popIn": true },
+  "social": { "website": "https://topmapsolutions.com", "handle": "@topmapsolutions" },
+  "cta": "Start your 7-day free trial"
+}

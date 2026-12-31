@@ -19,6 +19,16 @@ workspace/projects/*/assets/
 # keep the empty folder skeleton
 !**/.gitkeep
 
+# --- Asset banks: keep the .json dictionaries + our own .svg icons, drop the rest ---
+banks/broll/clips/*
+banks/sfx/audio/*
+# third-party icon packs (lucide / fontawesome / esri-calcite) are NOT committed
+banks/icons/vendor/*
+# keep each folder's README (real docs), drop the heavy/third-party media
+!banks/broll/clips/README.md
+!banks/sfx/audio/README.md
+!banks/icons/vendor/README.md
+
 # --- Models / weights ---
 models/
 *.bin

@@ -1,0 +1,18 @@
+{
+  "id": "clean",
+  "name": "Clean / Minimal",
+  "description": "Calm, premium, Apple-style restraint. Let the content breathe.",
+  "direction": "Restraint over decoration. One idea on screen at a time, generous negative space, slow confident moves. Captions are quiet support, not the star. Cut only when the thought changes. Nothing bounces or spins.",
+  "pacing": { "avgShotSeconds": 5.0, "cutsPerMinute": 10, "energy": "calm" },
+  "motion": {
+    "captionAnimation": "fade",
+    "overlayAnimation": "fade",
+    "transition": "fade",
+    "iconStyle": "line"
+  },
+  "broll": { "density": "low", "source": "bank" },
+  "music": { "mood": "ambient", "volume": 0.08 },
+  "captions": { "position": "bottom", "fontScale": 0.9 },
+  "transcription": { "initialPrompt": "" },
+  "notes": "Pairs well with the apple-design skill. Good for product intros and explainers."
+}

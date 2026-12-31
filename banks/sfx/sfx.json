@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "sfx",
+  "description": "Sound-effects catalogue. The AI picks SFX by tags + when_to_use to punctuate cuts, captions and overlays. All files below are royalty-free, synthesized locally by soundgen (`uv run gen-sounds`) — we never ship licensed audio. Regenerate with the gen-sounds pipeline; the wavs themselves are git-ignored.",
+  "folder": "audio",
+  "sfx": [
+    {
+      "id": "whoosh",
+      "tags": ["whoosh", "transition", "swipe", "move"],
+      "description": "Soft airy whoosh for a transition or caption slide-in.",
+      "when_to_use": "On scene transitions and overlay entrances in kinetic/montage styles.",
+      "file": "whoosh.wav",
+      "source": "gen-sounds"
+    },
+    {
+      "id": "click",
+      "tags": ["click", "tap", "ui", "button", "select"],
+      "description": "Crisp UI click/tap.",
+      "when_to_use": "When showing a click, selection, or a keyword pops on screen.",
+      "file": "click.wav",
+      "source": "gen-sounds"
+    },
+    {
+      "id": "pop",
+      "tags": ["pop", "accent", "keyword", "highlight", "blip"],
+      "description": "Quick pitch-dropping pop blip.",
+      "when_to_use": "Under pop-style captions or an icon appearing in kinetic style.",
+      "file": "pop.wav",
+      "source": "gen-sounds"
+    },
+    {
+      "id": "swoosh-up",
+      "tags": ["swoosh", "riser", "build", "intro", "reveal", "rise"],
+      "description": "Rising swoosh that swells upward into a reveal.",
+      "when_to_use": "Leading into the outro/CTA card or a big reveal.",
+      "file": "swoosh-up.wav",
+      "source": "gen-sounds"
+    },
+    {
+      "id": "ding",
+      "tags": ["ding", "success", "confirm", "check", "done"],
+      "description": "Gentle two-note positive confirmation.",
+      "when_to_use": "On a checkmark, a benefit landing, or a 'done' moment.",
+      "file": "ding.wav",
+      "source": "gen-sounds"
+    },
+    {
+      "id": "transition",
+      "tags": ["transition", "hit", "impact", "cut", "scene"],
+      "description": "Low thump + air for a scene transition hit.",
+      "when_to_use": "On a hard scene change or section break.",
+      "file": "transition.wav",
+      "source": "gen-sounds"
+    }
+  ]
+}

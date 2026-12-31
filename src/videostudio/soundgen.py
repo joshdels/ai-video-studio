@@ -121,6 +121,80 @@ def music_bed(dur: float = 32.0) -> list[float]:
     return _normalize(pad, 0.5)                    # headroom to sit under VO
 
 
+def _pluck(freq: float, dur: float, vol: float = 0.16) -> list[float]:
+    """A short, decaying pluck (sine + soft 2nd harmonic) for arpeggios."""
+    sig = _mix(_sine(freq, dur, vol), _sine(freq * 2, dur, vol * 0.3))
+    return _env(sig, 0.004, min(dur * 0.9, 0.22))
+
+
+def _kick(dur: float = 0.18) -> list[float]:
+    """A soft pitch-dropping kick (120 -> 45 Hz)."""
+    n = int(SR * dur)
+    out = [math.sin(2 * math.pi * (120 - 75 * (i / n)) * i / SR) for i in range(n)]
+    return _normalize(_env(out, 0.002, dur * 0.8), 0.8)
+
+
+def _hat(dur: float = 0.045) -> list[float]:
+    """A quick noise hat (offbeat shimmer)."""
+    return _normalize(_env(_noise(dur, 0.6), 0.001, dur * 0.85), 0.35)
+
+
+# ---------------------------------------------------------------------------
+# music bed -- upbeat promo (chords + arpeggio + light drums, for an ad/montage)
+# ---------------------------------------------------------------------------
+def music_promo(dur: float = 32.0) -> list[float]:
+    """A brighter, rhythmic bed for a promo/montage (no VO underneath).
+
+    I-V-vi-IV in C at 100 BPM: soft triad pads, a root bass on 1 & 3, an
+    eighth-note pluck arpeggio, plus a gentle kick (1 & 3) and offbeat hats.
+    """
+    bpm = 100.0
+    beat = 60.0 / bpm
+    bar = beat * 4
+    eighth = beat / 2
+    # (bass root, triad freqs, 4-step arpeggio cycle)
+    prog = [
+        (65.41,  [130.81, 164.81, 196.00], [261.63, 329.63, 392.00, 329.63]),  # C
+        (98.00,  [196.00, 246.94, 293.66], [392.00, 493.88, 587.33, 493.88]),  # G
+        (110.00, [220.00, 261.63, 329.63], [440.00, 523.25, 659.25, 523.25]),  # Am
+        (87.31,  [174.61, 220.00, 261.63], [349.23, 440.00, 523.25, 440.00]),  # F
+    ]
+    total_n = int(SR * dur)
+    buf = [0.0] * total_n
+
+    def add(sig: list[float], start_s: float) -> None:
+        s = int(SR * start_s)
+        for i, v in enumerate(sig):
+            j = s + i
+            if 0 <= j < total_n:
+                buf[j] += v
+
+    t = 0.0
+    ci = 0
+    while t < dur:
+        root, triad, arp = prog[ci % len(prog)]
+        # soft sustained triad pad for the bar
+        pad = _onepole_lowpass(_mix(*[_sine(f, bar, 0.2) for f in triad]), 0.05)
+        add(_env(pad, 0.08, 0.3), t)
+        # bass root on beats 1 and 3
+        for b in (0, 2):
+            bass = _mix(_sine(root, beat * 0.9, 0.5), _sine(root * 2, beat * 0.9, 0.15))
+            add(_env(bass, 0.01, beat * 0.5), t + b * beat)
+        # eighth-note pluck arpeggio + offbeat hats
+        for k in range(8):
+            add(_pluck(arp[k % len(arp)], eighth * 0.95), t + k * eighth)
+            if k % 2 == 1:
+                add(_hat(), t + k * eighth)
+        # kick on beats 1 and 3
+        for b in (0, 2):
+            add(_kick(), t + b * beat)
+        t += bar
+        ci += 1
+
+    out = _normalize(buf, 0.62)
+    return _env(out, 0.4, 1.2)
+
+
 # ---------------------------------------------------------------------------
 # SFX -- the common walkthrough set
 # ---------------------------------------------------------------------------
@@ -198,6 +272,11 @@ def generate(pdir: Path, *, force: bool = False,
     if force or not bed.exists():
         _write_wav(bed, music_bed(dur=music_seconds), stereo=True)
         written["music"].append(bed.name)
+
+    promo = music_dir / "promo-upbeat.wav"
+    if force or not promo.exists():
+        _write_wav(promo, music_promo(dur=music_seconds), stereo=True)
+        written["music"].append(promo.name)
 
     for name, fn in _SFX.items():
         path = sfx_dir / f"{name}.wav"

@@ -1,0 +1,21 @@
+{
+  "id": "montage",
+  "name": "Montage / Promo Ad",
+  "description": "A promotional ad (segment timeline): AI visuals + real footage cut to music and SFX, with bold TopMap-style brand frames. Plain language, no jargon, static frames.",
+  "brand": "topmapsolutions",
+  "style": "montage",
+  "format": "landscape",
+  "voiceover": "none",
+  "banks": ["broll", "sfx", "icons"],
+  "music": { "mood": "upbeat-corporate", "file": "promo-upbeat", "volume": 0.4 },
+  "skills": ["style-direction", "montage"],
+  "timeline": "edits/segments.json",
+  "structure": [
+    { "segment": "hook",    "kind": "image", "seconds": 4.5, "notes": "Brand frame. A plain question that names the pain. Bold icon, no body text, no AI chip." },
+    { "segment": "market",  "kind": "image", "seconds": 4.5, "notes": "Brand frame. Name the audience + their daily load (e.g. 'Assessors map hundreds of lots a day')." },
+    { "segment": "reveal",  "kind": "card",  "seconds": 4.5, "notes": "Brand card: the product name, with TopMap Solutions above (frame header)." },
+    { "segment": "demo",    "kind": "clip",  "seconds": 25.0, "notes": "4-6 short real-footage windows, one feature each, lower-third label + bold icon. Confirm each clipStart against the raw clip." },
+    { "segment": "benefit", "kind": "image", "seconds": 4.5, "notes": "Brand frame. The payoff, in plain words. Bold icon." },
+    { "segment": "product", "kind": "image", "frame": "product", "seconds": 5.5, "notes": "frame:product — the product-box render (ONLY here, the last scene), captioned with the CTA; logo + website render automatically." }
+  ]
+}

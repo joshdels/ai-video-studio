@@ -26,6 +26,18 @@ def brands_dir() -> Path:
     return CONFIG.brands
 
 
+def styles_dir() -> Path:
+    return CONFIG.styles
+
+
+def banks_dir() -> Path:
+    return CONFIG.banks
+
+
+def templates_dir() -> Path:
+    return CONFIG.templates
+
+
 def project_dir(name: str) -> Path:
     """Return the workspace path for a project (does not create it)."""
     return CONFIG.workspace / name
@@ -129,4 +141,46 @@ def load_brand(brand_name: str | None) -> dict | None:
     if bpath.is_file():
         return read_json(bpath)
     info(f"brand '{brand_name}' not found in {CONFIG.rel(brands_dir())}, using defaults")
+    return None
+
+
+def load_style(style_name: str | None) -> dict | None:
+    """Load a motion/direction preset from the configured styles dir, or None."""
+    if not style_name:
+        return None
+    spath = styles_dir() / f"{style_name}.json"
+    if spath.is_file():
+        return read_json(spath)
+    info(f"style '{style_name}' not found in {CONFIG.rel(styles_dir())}, using defaults")
+    return None
+
+
+def load_template(template_name: str | None) -> dict | None:
+    """Load a video template recipe from the configured templates dir, or None."""
+    if not template_name:
+        return None
+    tpath = templates_dir() / f"{template_name}.json"
+    if tpath.is_file():
+        return read_json(tpath)
+    info(f"template '{template_name}' not found in {CONFIG.rel(templates_dir())}")
+    return None
+
+
+def list_templates() -> list[str]:
+    """Names of available templates (sorted), empty if the dir is absent."""
+    tdir = templates_dir()
+    if not tdir.is_dir():
+        return []
+    return sorted(p.stem for p in tdir.glob("*.json"))
+
+
+def load_bank(kind: str) -> dict | None:
+    """Load an asset-bank dictionary by kind ('broll' | 'sfx' | 'icons').
+
+    Returns the parsed ``banks/<kind>/<kind>.json`` or None if it is absent.
+    """
+    bpath = banks_dir() / kind / f"{kind}.json"
+    if bpath.is_file():
+        return read_json(bpath)
+    info(f"bank '{kind}' not found at {CONFIG.rel(bpath)}")
     return None

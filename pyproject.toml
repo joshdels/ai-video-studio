@@ -39,6 +39,9 @@ testpaths = ["tests"]
 [tool.videostudio]
 workspace = "workspace/projects"
 brands = "brands"
+styles = "styles"          # motion/direction presets (how a video looks & moves)
+banks = "banks"            # local asset dictionaries the AI scans (b-roll, sfx, icons)
+templates = "templates"    # reusable video recipes (brand + style + structure)
 subdirs = ["raw", "audio", "transcripts", "edits", "assets", "previews", "output"]
 video-exts = [".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm"]
 audio-exts = [".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg"]
@@ -53,6 +56,7 @@ crf = 18
 
 [tool.videostudio.defaults]
 brand = "topmap"
+style = "clean"      # default motion/direction preset (styles/<style>.json)
 format = "shorts"
 engine = "faster-whisper"
 model = "small"

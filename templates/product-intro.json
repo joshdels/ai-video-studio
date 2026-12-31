@@ -1,0 +1,19 @@
+{
+  "id": "product-intro",
+  "name": "Product Introduction",
+  "description": "Clean, demo-led introduction to a product or feature. The TopMap product-intro recipe: earn attention, name the problem, show the solution, land the benefits, call to action.",
+  "brand": "topmap",
+  "style": "clean",
+  "format": "landscape",
+  "voiceover": "script",
+  "banks": ["broll", "sfx", "icons"],
+  "music": { "mood": "ambient", "volume": 0.08 },
+  "skills": ["style-direction", "apple-design", "slides", "voiceover"],
+  "structure": [
+    { "segment": "hook",      "seconds": 4,  "notes": "One line that earns the next 20 seconds. Title card + brand accent." },
+    { "segment": "problem",   "seconds": 8,  "notes": "The pain the viewer feels today. B-roll of the messy status quo." },
+    { "segment": "solution",  "seconds": 25, "notes": "Show the product doing the job. Screen capture / demo b-roll, keyword icons." },
+    { "segment": "benefits",  "seconds": 12, "notes": "2-3 concrete wins. Stat reveals + check-circle icons." },
+    { "segment": "cta",       "seconds": 5,  "notes": "Brand CTA card. Riser SFX into it; website/handle from the brand preset." }
+  ]
+}

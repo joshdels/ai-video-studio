@@ -34,6 +34,9 @@ except ModuleNotFoundError:  # pragma: no cover - 3.10 fallback
 _DEFAULTS: dict = {
     "workspace": "workspace/projects",
     "brands": "brands",
+    "styles": "styles",        # motion/direction presets (how it looks & moves)
+    "banks": "banks",          # local asset dictionaries (b-roll, sfx, icons)
+    "templates": "templates",  # reusable video recipes (brand+style+structure)
     "subdirs": ["raw", "audio", "transcripts", "edits",
                 "assets", "previews", "output"],
     "video_exts": [".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm"],
@@ -46,6 +49,7 @@ _DEFAULTS: dict = {
     },
     "defaults": {
         "brand": "topmap",
+        "style": "clean",        # default motion/direction preset (styles/<style>.json)
         "format": "shorts",
         "engine": "faster-whisper",
         "model": "small",
@@ -65,7 +69,11 @@ _DEFAULTS: dict = {
 _ENV_MAP: dict[str, tuple[str, type]] = {
     "VIDEOSTUDIO_WORKSPACE": ("workspace", str),
     "VIDEOSTUDIO_BRANDS": ("brands", str),
+    "VIDEOSTUDIO_STYLES": ("styles", str),
+    "VIDEOSTUDIO_BANKS": ("banks", str),
+    "VIDEOSTUDIO_TEMPLATES": ("templates", str),
     "VIDEOSTUDIO_BRAND": ("defaults.brand", str),
+    "VIDEOSTUDIO_STYLE": ("defaults.style", str),
     "VIDEOSTUDIO_FORMAT": ("defaults.format", str),
     "VIDEOSTUDIO_ENGINE": ("defaults.engine", str),
     "VIDEOSTUDIO_MODEL": ("defaults.model", str),
@@ -131,6 +139,7 @@ def find_project_root() -> Path:
 @dataclass(frozen=True)
 class Defaults:
     brand: str = "topmap"
+    style: str = "clean"
     format: str = "shorts"
     engine: str = "faster-whisper"
     model: str = "small"
@@ -157,6 +166,9 @@ class StudioConfig:
     root: Path
     workspace: Path
     brands: Path
+    styles: Path
+    banks: Path
+    templates: Path
     subdirs: tuple[str, ...]
     video_exts: frozenset[str]
     audio_exts: frozenset[str]
@@ -252,6 +264,9 @@ def load_config() -> StudioConfig:
         root=root,
         workspace=_as_path(root, merged["workspace"]),
         brands=_as_path(root, merged["brands"]),
+        styles=_as_path(root, merged["styles"]),
+        banks=_as_path(root, merged["banks"]),
+        templates=_as_path(root, merged["templates"]),
         subdirs=tuple(merged["subdirs"]),
         video_exts=frozenset(e.lower() for e in merged["video_exts"]),
         audio_exts=frozenset(e.lower() for e in merged["audio_exts"]),
